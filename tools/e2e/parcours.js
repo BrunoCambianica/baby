@@ -1411,6 +1411,107 @@ await test('En voiture : dans le siège comme à la maison, la tenue du dehors e
   assert((await stored(page)).children[0].car_climate === null, 'réglage non remis');
 });
 
+// Partir : la recherche de communes répond Annecy quand on la cherche (la météo simulée reste celle de Lyon).
+const ANNECY = { nom: 'Annecy', code: '74010', codeDepartement: '74', codesPostaux: ['74000'], centre: { type: 'Point', coordinates: [6.1294, 45.8992] }, population: 130721 };
+async function toAnnecy(page) {
+  await page.context().route('https://geo.api.gouv.fr/**', (route) => route.fulfill({ json: /annecy/i.test(decodeURIComponent(route.request().url())) ? [ANNECY] : [LYON] }));
+}
+async function pickAnnecy(page) {
+  await page.fill('#dest-q', 'Annecy');
+  await page.waitForSelector('#dest-results [data-action="pick-dest"]');
+  await page.click('#dest-results [data-action="pick-dest"]');
+  await page.waitForSelector('.picked .tag.green');
+}
+const packText = async (page) => (await page.textContent('main.partir')).replace(/\s+/g, ' ');
+
+await test('Partir : une sortie de 4 h à Annecy en voiture, poussette et porte-bébé ; la liste du sac à cocher, gardée', async (use) => {
+  const page = use(await phone({ init: `if (!localStorage.getItem('sb.profil')) { ${seed(household([LEO]))} }` }));
+  await toAnnecy(page);
+  await page.goto(APP);
+  await page.waitForSelector('.go-link');
+  assert((await page.textContent('.go-link')).includes('Partir plus loin'), 'entrée sous « À la maison »');
+  await page.click('.go-link');
+  await page.waitForSelector('#dest-q');
+  assert(await page.locator('[data-action="trip-go"][disabled]').count(), 'sans lieu, pas de liste');
+  await pickAnnecy(page);
+  await page.selectOption('#trip-date', '2026-10-25');
+  await page.selectOption('#trip-start', '11:00');
+  await page.selectOption('#trip-end', '15:00');
+  assert((await page.textContent('.row-sum')).replace(/\s+/g, ' ') === '4 h là-bas', 'durée');
+  assert(await page.getAttribute('[data-action="trip-mode"][data-value="poussette"]', 'aria-pressed') === 'true', 'son mode habituel, déjà choisi');
+  await page.click('[data-action="trip-mode"][data-value="porte_bebe"]');
+  await page.click('[data-action="trip-go"]');
+  await page.waitForSelector('.pack-item');
+  assert((await page.textContent('.page-head h1')) === 'Annecy', 'la destination en titre');
+  assert((await page.textContent('.trip-when')).replace(/\s+/g, ' ').includes('11 h → 15 h'), await page.textContent('.trip-when'));
+  let text = await packText(page);
+  for (const part of ['Le sac à langer', 'Couches × 3', 'Le matériel', 'Sa tenue du dehors', 'Poussette', 'Habillage pluie', 'Porte-bébé', 'Parapluie', 'Des biberons pour Léo']) {
+    assert(text.includes(part), `manque « ${part} »`);
+  }
+  assert((await page.locator('.pack-q').count()) === 2 && text.includes('autres questions ensuite'), 'deux questions à la fois');
+  await page.selectOption('select[data-action="care-bottle"]', '3');
+  await page.waitForSelector('[data-value="sac:biberons"]');
+  text = await packText(page);
+  assert(text.includes('Biberons × 2') && text.includes('Un toutes les 3 h'), 'biberons après la réponse');
+  await page.click('[data-action="care"][data-key="tetine"][data-value="oui"]');
+  assert((await packText(page)).includes('Tétines × 2'), 'tétines après la réponse');
+  assert((await stored(page)).children[0].care.biberon.every_h === 3, 'habitude gardée dans la fiche');
+  await page.click('[data-action="pack"][data-value="sac:couches"]');
+  assert(await page.getAttribute('[data-action="pack"][data-value="sac:couches"]', 'aria-checked') === 'true', 'case cochée');
+  await page.fill('#pack-new', 'Carnet de santé');
+  await page.press('#pack-new', 'Enter');
+  await page.waitForSelector('.pack-mine');
+  await shot(page, 'p1-partir-liste');
+  await page.reload();
+  await page.waitForSelector('.pack-item');
+  assert(await page.getAttribute('[data-action="pack"][data-value="sac:couches"]', 'aria-checked') === 'true', 'case gardée après rechargement');
+  assert((await packText(page)).includes('Carnet de santé'), 'vos affaires gardées');
+  await page.click('.page-head .back');
+  await page.waitForSelector('.go-link.planned');
+  const row = (await page.textContent('.go-link.planned')).replace(/\s+/g, ' ');
+  assert(row.includes('Annecy, dimanche') && /Reste \d+/.test(row), row);
+  await page.goto(`${APP}#enfant/leo111`);
+  await page.waitForSelector('#care-biberon');
+  assert(await page.inputValue('#care-biberon') === '3', 'les habitudes se changent dans la fiche');
+});
+
+await test('Partir : une nuit ailleurs depuis Nuit, deux enfants ; la valise, la gigoteuse de la chambre de là-bas ; modifier, effacer', async (use) => {
+  const page = use(await phone({ init: `if (!localStorage.getItem('sb.profil')) { ${seed(household([LEO, ZOE]))} }` }));
+  await toAnnecy(page);
+  await page.goto(APP);
+  await nuit(page);
+  await page.waitForSelector('.go-link');
+  assert((await page.textContent('.go-link')).includes('Dormir ailleurs'), 'entrée sous la tenue de nuit');
+  await page.click('.go-link');
+  await page.waitForSelector('#dest-q');
+  assert(await page.getAttribute('[data-action="trip-night"][data-value="oui"]', 'aria-checked') === 'true', '« On dort là-bas » déjà choisi');
+  await pickAnnecy(page);
+  await page.selectOption('#trip-date', '2026-10-24');
+  await page.selectOption('#trip-start', '11:00');
+  assert(await page.inputValue('#trip-end-date') === '2026-10-25', 'retour le lendemain');
+  assert((await page.textContent('.partir-form')).includes('1 nuit sur place'), 'une nuit');
+  for (let k = 0; k < 2; k++) await page.click('[data-action="trip-room"][data-value="1"]');
+  assert((await page.textContent('.counter-n')).trim() === '21°', 'chambre là-bas');
+  assert(await page.getAttribute('[data-action="trip-bed"][data-value="non"]', 'aria-checked') === 'true', 'le lit parapluie par défaut');
+  await shot(page, 'p2-partir-nuit-formulaire');
+  await page.click('[data-action="trip-go"]');
+  await page.waitForSelector('.pack-item');
+  const text = await packText(page);
+  for (const part of ['La valise', 'TOG', 'Lit parapluie × 2', 'Thermomètre de chambre', 'Chambre à 21°', 'Sur le dos', 'Léo', 'Zoé']) assert(text.includes(part), `manque « ${part} »`);
+  assert(/Couches × \d+/.test(text) && /Léo \d+, Zoé \d+/.test(text), 'couches des deux, la part de chacun');
+  await shot(page, 'p2-partir-nuit-liste');
+  await page.click('.trip-how');
+  await page.waitForSelector('#trip-date');
+  assert(await page.inputValue('#trip-date') === '2026-10-24', 'modifier : la sortie préremplie');
+  await page.click('.page-head .back');
+  await page.waitForSelector('[data-action="trip-clear"]');
+  await page.click('[data-action="trip-clear"]');
+  await page.click('[data-action="trip-clear"]');
+  await page.waitForSelector('.tabbar');
+  await nuit(page);
+  assert((await page.textContent('.go-link')).includes('Dormir ailleurs'), 'sortie effacée : l\'entrée revient');
+});
+
 await new Promise((resolve) => apiServer.server.close(resolve));
 await browser.close();
 server?.kill();

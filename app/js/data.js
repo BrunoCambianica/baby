@@ -68,6 +68,23 @@ export async function getForecast(commune, { force = false } = {}) {
   }
 }
 
+// Météo d'un autre lieu (Partir : la commune où l'on va), gardée à part pour ne pas remplacer celle du foyer.
+export async function getPlaceForecast(commune, { force = false } = {}) {
+  const cached = store.placeForecast();
+  const same = cached && cached.code === commune.code;
+  if (same && !force && Date.now() - cached.at < FORECAST_TTL_MS) return { ...cached, offline: false };
+  try {
+    const data = await getJSON(forecastUrl(commune));
+    if (!data?.hourly?.time) throw new Error('Réponse météo incomplète');
+    const entry = { code: commune.code, at: Date.now(), data };
+    store.savePlaceForecast(entry);
+    return { ...entry, offline: false };
+  } catch (e) {
+    if (same) return { ...cached, offline: true };
+    throw e;
+  }
+}
+
 // Qualité de l'air prévue, aux mêmes coordonnées que la météo. Facultative : sans elle (réseau, service en panne),
 // l'app répond comme avant, sans indice ni relais pollution ; la dernière réponse sert hors ligne.
 export async function getAir(commune, { force = false } = {}) {

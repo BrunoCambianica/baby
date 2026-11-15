@@ -27,6 +27,7 @@ colors:
   tile-white: "#faf8f6"
   warm-fill: "#f6f2ee"
   hairline: "#efe9e4"
+  tick-line: "#958c88"
   ink: "#1c1b22"
   ink-2: "#56525c"
   ink-3: "#716c77"
@@ -257,13 +258,13 @@ Une palette claire et tiède où chaque teinte saturée est un mot du vocabulair
 - **Ambre d'alerte** (alert-amber, alert-amber-soft) : pastilles de condition à surveiller (averse, rafales, UV, air), « Pas de créneau », et le titre « + À ajouter pour sortir » avec son signe +.
 - **Rouge doux** (soft-red, soft-red-wash) : erreurs, action destructive, « trop chaud » ; aussi le badge de compte des Achats.
 - **Violet** et **bleu info** (violet-soft, info-blue-wash) : étiquettes de catégorie secondaires seulement.
-- **Teintes de familles de vêtements** (dans les dessins, pas en jetons d'interface) : dessous pêche, nuit lavande, bas bleus, pieds corail, mailles roses, dehors gris-bleu, tête prune, pluie sarcelle, soleil miel ; chacune en aplat dégradé clair et trait profond.
+- **Teintes de familles de vêtements** (dans les dessins, pas en jetons d'interface) : dessous pêche, nuit lavande, bas bleus, pieds corail, mailles roses, dehors gris-bleu, tête prune, pluie sarcelle, soleil miel ; chacune en aplat dégradé clair et trait profond. Les objets de « Partir » (app/js/objets.js) les reprennent (le change en pêche, le sommeil en lavande, le matériel en gris-bleu) et ajoutent une famille : **repas, blanc de lait** (aplat crème laiteux, trait gris chaud), pour le biberon, le lait, le bavoir, le petit pot.
 
 ### Neutral
 - **Table chaude** (warm-table) : fond de page, et le fondu qui efface la page autour de la barre d'onglets.
 - **Blanc carte** (card-white) et **blanc tuile** (tile-white) : cartes, puis tuiles de vêtements à peine plus chaudes que la carte qui les porte.
 - **Remplissage chaud** (warm-fill) : boutons ronds, champs, segments, encarts de conseil.
-- **Filet** (hairline) : bordure de chaque carte et tuile, séparateurs de listes.
+- **Filet** (hairline) : bordure de chaque carte et tuile, séparateurs de listes. **Filet de coche** (tick-line) : le cercle d'une case pas encore cochée, gris chaud à 3:1 au moins sur la carte (#7d7588 dans le thème sombre).
 - **Encre** (ink), **encre 2** (ink-2), **encre 3** (ink-3) : texte principal, texte secondaire, texte discret et icônes au repos ; toutes trois tiennent au moins 4,5:1 sur la table et sur la carte.
 - **Ciel du jour** (sky-dawn-blue vers sky-peach) : le dégradé à 165° de la carte du ciel, bleu pâle en haut à gauche vers pêche en bas à droite. Il varie selon le temps (nuageux, pluie, chaleur, froid, soir) sans quitter le pastel.
 - **Nuit** (night-table, night-card, night-ink, night-sky-top vers night-sky-end) : le thème sombre et le ciel de nuit ; tous les ciels du thème sombre prennent ce dégradé bleu nuit vers prune.
@@ -363,6 +364,20 @@ Pleins, ronds, généreux, faits pour le pouce.
 
 ### Carte du ciel (signature)
 Le ciel du moment en une carte de 28 px, dégradé pastel à 165°, bord blanc à 90 %. De haut en bas : la pastille de sortie idéale (fond vert pâle, mini-ciel, heure en 600, state chip, bouton blanc « Choisir ») ; le grand nombre qui mord sur la forme modelée (largeur min(232 px, 64 % de la carte)), Ressenti en pastille blanche à droite, réunie avec l'heure dans une même étiquette quand ce n'est pas « maintenant » ; les pastilles d'alerte ; enfin le ciel en un mot dans un repli blanc de 48 px qui déplie demain, l'heure par heure et la durée. Nuit et Achats reprennent la carte avec un autre contenu.
+
+### Liste « Partir »
+L'écran d'une sortie loin ou d'une nuit ailleurs : la carte du ciel de là-bas, puis une carte blanche par contenant (le sac à langer, la valise, le matériel, vos affaires).
+- **En-tête de carte :** le contenant en title (1,22 rem) à gauche, « 5 sur 12 » à droite en label tabulaire, le nombre pris en encre.
+- **Ligne :** 60 px au moins, séparée d'un filet ; vignette crème de 44 px à 14 px (crème = ce qu'on emporte) avec l'objet dessiné en deux tons ; le nom en 600, la quantité « × 3 » en encre 2, la raison en body small dessous ; toute la ligne coche.
+- **Coche :** un cercle de 28 px à droite, sous le pouce, filet de coche quand il reste à prendre, saumon plein avec la coche brun saumon une fois pris. Pris, la ligne recule (encre 3, vignette à 55 %) sans être barrée ni bouger ; seule la coche rebondit.
+- **Question :** une habitude pas encore notée se pose dans la liste, à la place de ce qu'elle ajouterait : vignette chaude, icône d'info en saumon profond, réponses en boutons petits (teinté pour Oui, doux pour Non), deux questions à la fois.
+- **Repère officiel :** sous la valise, un repli au bouclier vert, la source en dessous.
+- **Vos affaires :** la croix de 44 px après la coche retire un objet ; le champ d'ajout reste dans la carte.
+
+### Entrées « Partir » et choix multiples
+- **Entrée :** une carte-ligne de 64 px de la famille d'« À la maison » (valise au trait en encre 3, titre 600, valeur à droite, chevron), sous « À la maison » dans Journée et sous la tenue de nuit dans Nuit. Une sortie préparée met la valise en encre crème et dit où, quand et « Reste 11 ».
+- **Ciel de là-bas :** la carte du ciel sans pastille verte (la sortie idéale n'y a pas cours) ; en tête, l'heure de la sortie dans une pastille blanche à horloge ; au pied, la ligne blanche de 48 px qui dit comment on y va (icônes du mode, la durée) et « Modifier ».
+- **Choix multiples (Sur place, Qui) :** pilules de 48 px sur remplissage chaud, choisies en voile saumon et encre saumon avec une coche ; à trois choix, une seule rangée, l'icône au-dessus du mot, sans coche, comme les segments.
 
 ### Tuile de vêtement (signature)
 Blanc tuile, filet, 20 px ; dessin de 64 px (40 px en petit) en deux tons de sa famille, nom en tile label. Un signe rond de 18 px en coin dit le changement : + ambre pour ce qu'on ajoute, − gris pour ce qu'on enlève (la pièce passe alors à 50 % et en grisé). Les tuiles entrent en cascade de 30 ms.

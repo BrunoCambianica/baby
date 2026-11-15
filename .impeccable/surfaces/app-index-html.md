@@ -32,3 +32,7 @@ FORM: la forme est celle des captures de Bruno (direction épinglée, en tête d
 - Écartés, parce que la référence les fixe : tuiles de même taille en grille (c'est la tenue elle-même), carte crème dans la carte blanche (le sac), très grand nombre (la température est la donnée). Écartés tout court : libellés en capitales au-dessus d'un titre (remplacés par des pastilles d'état), emoji en guise d'icônes, verre dépoli décoratif.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Partir (0.32)
+
+Écran ajouté dans ce monde, sans en changer la direction : préparer une sortie loin de chez soi ou une nuit ailleurs, puis la liste de ce qu'on emporte. Maquette faite avec les vraies feuilles de style de l'app et validée par Bruno le 15 novembre 2026 (page privée https://claude.ai/artifact/CPf6zCazyDmLqcEcqtJYGp). Adaptations assumées à la construction : questions deux à la fois, trois choix « Sur place » en une rangée (icône au-dessus du mot), titres de carte à 1,22 rem, ciel collé à gauche en paysage comme Journée. Composants consignés dans DESIGN.md (Liste « Partir », Entrées « Partir » et choix multiples).

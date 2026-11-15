@@ -7,8 +7,9 @@ import { ageLabel, birthOf, daysInMonth, feedbackHint, outingHours } from './hou
 import { icon, weatherIcon, weatherWord } from './icons.js';
 import { CATEGORY_DRAWINGS, drawingSvg, ITEM_DRAWINGS } from '../../engine/drawings.js';
 import { garment, skyArt } from './illus.js';
+import { hoursText, tripRow } from './partir.js';
 
-export const VERSION = '0.31.0';
+export const VERSION = '0.32.0';
 // Durées de sortie proposées, en heures : 30 minutes (les courses, l'école), puis 1 à 4 h (une sortie de 4 h peut avoir
 // un changement en route).
 export const OUTING_HOURS = [0.5, 1, 2, 3, 4];
@@ -66,9 +67,9 @@ export const loading = () => '<p class="boot">Chargement…</p>';
 export const fatal = (message) =>
   `<div class="page"><p class="boot">${esc(message)}</p><button class="btn" data-action="reload">Recharger</button></div>`;
 
-export function communeResults(results) {
+export function communeResults(results, action = 'pick-commune') {
   return results
-    .map((c, i) => `<li><button type="button" data-action="pick-commune" data-index="${i}"><span>${esc(c.nom)}</span><span class="muted">${esc(c.cp || c.dep)}</span></button></li>`)
+    .map((c, i) => `<li><button type="button" data-action="${action}" data-index="${i}"><span>${esc(c.nom)}</span><span class="muted">${esc(c.cp || c.dep)}</span></button></li>`)
     .join('');
 }
 
@@ -891,6 +892,7 @@ function dehorsContent(state, ctx) {
     back ? feedback : '',
     outingCard(state, ctx),
     homeDayCard(state, ctx),
+    tripRow(state, 'jour'),
     checkLine(state),
     carrierCard(state, ctx.outing ?? ctx),
     back ? '' : feedback,
@@ -983,6 +985,7 @@ function nuitContent(state, ctx) {
   const facts = [...(basics ? basics.list ?? [basics.short] : []), ...n.relays.filter((id) => id !== 'relay.sleep.basics').map((id) => render(M, id, 'short'))];
   const sources = [...new Set(n.relays.flatMap((id) => M.messages[id]?.sources ?? []))];
   return `${nightWearCard(state, n)}
+    ${tripRow(state, 'nuit')}
     <section class="card">
       <div class="card-head"><h2 class="card-title">Pour bien dormir</h2><span class="tag green">officiel</span></div>
       <ul class="facts">${facts.map((f) => `<li>${icon('check', { size: 18 })}<span>${esc(capitalize(f))}</span></li>`).join('')}</ul>
@@ -1314,8 +1317,33 @@ export function viewChild(state) {
       </div>
       <p class="group-note">« A chaud » allège ses tenues d'un cran, « A froid » les réchauffe. « À pied » dès 2 ans.${pyjamas ? ' « Sans pyjama » : haut, pantalon et chaussettes, dedans comme dehors ; la nuit ne change pas.' : ''}</p>
     </section>
+    ${fresh ? '' : careGroup(state, d.child, birth)}
     ${fresh ? '<button class="btn" data-action="child-add">Ajouter</button>' : remove}
   </div>`;
+}
+
+// Pour partir : les habitudes que la liste du sac demande la première fois (« Des biberons pour Léo ? »), à changer ici.
+function careGroup(state, id, birth) {
+  const S = state.bundle.rules.sac;
+  const care = state.household.children.find((c) => c.id === id)?.care ?? {};
+  const age = ageMonths(birth, state.today);
+  const yesNo = (key, label) => `<div class="row column"><span id="care-${key}">${label}</span>
+      <div class="seg" role="radiogroup" aria-labelledby="care-${key}">${[['oui', 'Oui'], ['non', 'Non']].map(([v, l]) =>
+    `<button role="radio" aria-checked="${care[key] === (v === 'oui')}" data-action="care" data-kid="${esc(id)}" data-key="${key}" data-value="${v}">${l}</button>`).join('')}</div></div>`;
+  const every = care.biberon ? String(care.biberon.every_h) : care.biberon === false ? 'non' : '';
+  return `<section class="group"><h2 class="group-title">Pour partir</h2>
+      <div class="group-body">
+        <div class="row column"><label for="care-biberon">Biberons</label>
+          <select id="care-biberon" data-action="care-bottle" data-kid="${esc(id)}" data-title="Biberons">
+            ${every ? '' : '<option value="" selected disabled>Pas encore dit</option>'}<option value="non"${every === 'non' ? ' selected' : ''}>Pas de biberon</option>
+            ${S.bottle.every_h.map((h) => `<option value="${h}"${every === String(h) ? ' selected' : ''}>Un toutes les ${esc(hoursText(h))}</option>`).join('')}</select></div>
+        ${age >= S.spoon.ask_from_months ? yesNo('cuillere', 'Repas à la cuillère') : ''}
+        ${yesNo('tetine', 'Tétine')}
+        ${yesNo('doudou', 'Doudou')}
+        ${age >= S.diapers.ask_from_months ? yesNo('couches', 'Encore des couches') : ''}
+      </div>
+      <p class="group-note">Pour la liste du sac, dans « Partir ». La liste les demande aussi la première fois.</p>
+    </section>`;
 }
 
 // Famille à rejoindre (lien de l'autre parent) : ce qu'elle contient, puis l'accord.

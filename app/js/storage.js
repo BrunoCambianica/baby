@@ -19,6 +19,11 @@ const KEYS = {
   outings: 'sb.sorties',
   // Heure du coucher de bébé, propre à ce téléphone : après elle, l'app passe en sombre (« HH:MM »).
   bedtime: 'sb.coucher',
+  // Partir : la sortie préparée (lieu, départ, retour, modes, cases cochées), la météo de là-bas, et « Vos affaires »
+  // (ajoutées par le parent, reprises d'une sortie à l'autre).
+  trip: 'sb.partir',
+  placeForecast: 'sb.meteo-partir',
+  packExtras: 'sb.partir-affaires',
 };
 
 function read(key, fallback) {
@@ -74,6 +79,12 @@ export const store = {
   },
   bedtime: () => { const v = read(KEYS.bedtime, '19:30'); return /^\d{2}:\d{2}$/.test(v) ? v : '19:30'; },
   saveBedtime: (value) => write(KEYS.bedtime, value),
+  trip: () => read(KEYS.trip, null),
+  saveTrip: (trip) => write(KEYS.trip, trip ?? null),
+  placeForecast: () => read(KEYS.placeForecast, null),
+  savePlaceForecast: (entry) => write(KEYS.placeForecast, entry),
+  packExtras: () => { const v = read(KEYS.packExtras, []); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; },
+  savePackExtras: (list) => write(KEYS.packExtras, list),
   promoHidden: () => read(KEYS.promo, false),
   hidePromo: () => write(KEYS.promo, true),
   clear() {

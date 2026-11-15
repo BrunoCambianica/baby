@@ -2,7 +2,7 @@
 // Changer VERSION à chaque mise en ligne pour que les téléphones récupèrent la nouvelle version.
 // sw-moteur.js (généré par tools/build-widget.js) : le moteur et les règles, pour calculer le rappel sans l'app.
 importScripts('sw-moteur.js');
-const VERSION = '0.31.0';
+const VERSION = '0.32.0';
 const CACHE = `superbebe-${VERSION}`;
 const ASSETS = [
   './',
@@ -24,6 +24,8 @@ const ASSETS = [
   'js/format.js',
   'js/icons.js',
   'js/listes.js',
+  'js/partir.js',
+  'js/objets.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
@@ -31,6 +33,7 @@ const ASSETS = [
   '../engine/engine.js',
   '../engine/adapter.js',
   '../engine/drawings.js',
+  '../engine/sac.js',
   '../rules/v0/rules.json',
   '../rules/v0/messages.fr.json',
   '../rules/v0/sources.json',

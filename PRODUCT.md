@@ -14,7 +14,7 @@ De jeunes parents francophones (France), avec un enfant de la naissance à 3 ans
 
 ## Product Purpose
 
-Dire chaque jour le bon moment pour sortir avec bébé, la tenue qui va avec, ce qu'on met dans le sac, la tenue de nuit selon la température de la chambre, et les achats de vêtements à prévoir sur six semaines. Réussi quand la réponse se lit d'un coup d'œil : un pictogramme et un nombre d'abord, le détail replié.
+Dire chaque jour le bon moment pour sortir avec bébé, la tenue qui va avec, ce qu'on met dans le sac, la tenue de nuit selon la température de la chambre, et les achats de vêtements à prévoir sur six semaines. Pour une sortie loin de chez soi ou une nuit ailleurs, faire le sac sans rien oublier : une liste à cocher, calculée avec la météo de là-bas. Réussi quand la réponse se lit d'un coup d'œil : un pictogramme et un nombre d'abord, le détail replié.
 
 ## Positioning
 
@@ -32,7 +32,7 @@ Chaque conseil est rattaché à sa source : repère officiel (Santé publique Fr
 - Site statique sans dépendance (JavaScript natif, modules ES), servi sous `/baby/`. Pas d'outil de build côté interface.
 - Le moteur (`engine/`) et les dessins des vêtements (`engine/drawings.js`) sont partagés avec les widgets : l'interface de l'app ne les modifie pas.
 - Vocabulaire : « sortie idéale », « ressenti », « dans le sac », « tenue de la maison », « gigoteuse », « TOG ». Jamais d'avis médical : des repères, avec leur source.
-- Trois sections : Journée (la sortie, et la tenue à la maison), Nuit, Achats. Les réglages sont une page à part.
+- Trois sections : Journée (la sortie, et la tenue à la maison), Nuit, Achats. Les réglages sont une page à part, comme « Partir » (0.32) : une sortie loin de chez soi ou une nuit ailleurs, et la liste de ce qu'on emporte, ouverte depuis Journée et depuis Nuit.
 - Polices et images hébergées avec l'app (pas de requête à un tiers pour l'affichage).
 - Non décidé : des illustrations fournies par Bruno (les vêtements sont aujourd'hui dessinés en SVG par l'app).
 

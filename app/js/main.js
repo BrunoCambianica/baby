@@ -1,7 +1,8 @@
 // Point d'entrée de l'app web Superbébé : état, actions, chargement des données et mises à jour.
 import { addDays, ageMonths, baseTransport, clamp, displayMoment, evaluate, fmtMin, homeMoment, hourFr, render, toMin } from '../../engine/engine.js';
 import { buildInput, decodeConfig, encodeConfig, householdToConfig, outingWindow, parisNow, profileToConfig, widgetView } from '../../engine/adapter.js';
-import { communeAt, getAir, getClimate, getForecast, loadBundle, loadText, searchCommunes } from './data.js';
+import { orderModes, planTrip } from '../../engine/sac.js';
+import { communeAt, getAir, getClimate, getForecast, getPlaceForecast, loadBundle, loadText, searchCommunes } from './data.js';
 import { ficheCanvas, ficheData, ficheText, encodeFiche } from './fiche.js';
 import {
   api, apiBase, familyKeys, fromB64url, mergeHousehold, newSecret, seal, sharedPart, shortFicheLink, unseal,
@@ -9,6 +10,7 @@ import {
 import { dayLong, dayShort } from './format.js';
 import { ageLabel, birthOf, daysInMonth, feedbackStats, fromConfig, fromShared, isNewer, liveSwaps, migrate, newChild, outingHours, profileOf, withFeedback } from './household.js';
 import { closeSheet, openSheet } from './listes.js';
+import * as P from './partir.js';
 import { store } from './storage.js';
 import * as V from './views.js';
 
@@ -113,6 +115,13 @@ const state = {
   widgetReady: Boolean(store.widgetCopied()),
   confirmClear: false,
   updateReady: false,
+  // Partir : la sortie préparée (store.trip), la météo de là-bas, « Vos affaires », et pour les entrées de Journée et
+  // Nuit, où et quand avec ce qu'il reste à prendre (tripInfo).
+  trip: store.trip(),
+  placeForecast: null,
+  packExtras: store.packExtras(),
+  tripInfo: null,
+  now: '',
 };
 
 function refreshProfile() {
@@ -127,6 +136,7 @@ function currentView() {
   if (!state.household) return state.received || route() === 'recevoir' ? 'recevoir' : 'onboarding';
   const r = route();
   if (r.startsWith('enfant/')) return 'enfant';
+  if (r === 'partir' || r.startsWith('partir/')) return 'partir';
   if (r === 'reglages/commune' || r === 'reglages/rappel') return 'reglages';
   if (['reglages', 'widget', 'apropos', 'recevoir'].includes(r)) return r;
   return state.received ? 'recevoir' : 'app';
@@ -325,6 +335,132 @@ function dehorsCtx(day = dehorsDay()) {
   return ctx;
 }
 
+// ——— Partir : une sortie loin de chez soi, une nuit ailleurs ———
+// La sortie préparée est gardée sur ce téléphone (store.trip) avec ses cases cochées. Elle vaut jusqu'à son retour ;
+// effacée (`cleared`) ou finie, ses choix (lieu, modes, chambre) préremplissent la suivante.
+const tripEnd = (t) => `${t.end_date}T${t.end}`;
+function liveTrip() {
+  const t = state.trip;
+  if (!t || t.cleared || !t.dest) return null;
+  const now = parisNow();
+  return tripEnd(t) > `${now.date}T${now.time}` ? t : null;
+}
+function saveTrip(trip) {
+  state.trip = trip;
+  store.saveTrip(trip);
+}
+const nightsOf = (from, to) => Math.max(0, Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000));
+
+// Le formulaire : la sortie préparée (« Modifier »), sinon les choix de la dernière, à partir de maintenant (demain
+// après 19 h). Une sortie loin dure 4 h par défaut ; avec une nuit, retour le lendemain vers 17 h.
+function tripDraft(night) {
+  const S = state.bundle.rules.sac;
+  const now = parisNow();
+  const live = liveTrip();
+  const last = state.trip;
+  const date = live?.date ?? (toMin(now.time) >= 19 * 60 ? addDays(now.date, 1) : now.date);
+  const next = Math.ceil((toMin(now.time) + 30) / 30) * 30;
+  const start = live?.start ?? (date === now.date ? fmtMin(clamp(next, 6 * 60, 21 * 60)) : '10:00');
+  const sleeps = live ? live.end_date !== live.date : night;
+  const kids = state.household.children.map((c) => c.id);
+  const chosen = (live?.kids ?? []).filter((id) => kids.includes(id));
+  const dest = live?.dest ?? last?.dest ?? null;
+  return {
+    dest,
+    query: dest?.nom ?? '',
+    date,
+    start,
+    night: sleeps,
+    end_date: live?.end_date ?? (sleeps ? addDays(date, 1) : date),
+    end: live?.end ?? (sleeps ? '17:00' : fmtMin(Math.min(toMin(start) + 4 * 60, 23 * 60 + 30))),
+    car: live?.car ?? last?.car ?? true,
+    modes: live?.modes ?? last?.modes ?? [state.profile.transport].filter((m) => ['poussette', 'porte_bebe', 'a_pied'].includes(m)),
+    kids: chosen.length ? chosen : kids,
+    room_c: clamp(Math.round(live?.room_c ?? last?.room_c ?? state.profile.room?.value ?? S.room_c.default), S.room_c.min, S.room_c.max),
+    bed: live?.bed ?? last?.bed ?? false,
+    error: null,
+  };
+}
+
+// La météo de là-bas : celle du foyer quand on reste dans sa commune, sinon celle de la destination (data.js,
+// getPlaceForecast), gardée à part. En attendant, la liste se calcule sans ce que demande le temps.
+let placeLoading = false;
+// Après un échec (hors ligne), pas de nouvel essai avant PLACE_RETRY_MS : l'écran se redessine sans relancer la demande.
+let placeFailed = { code: null, at: 0 };
+const PLACE_RETRY_MS = 5 * 60 * 1000;
+function tripForecast(trip) {
+  if (trip.dest.code === state.household.commune.code) return state.forecast;
+  return state.placeForecast?.code === trip.dest.code ? state.placeForecast : null;
+}
+function loadPlace({ force = false } = {}) {
+  const trip = liveTrip();
+  if (!trip || !state.household || trip.dest.code === state.household.commune.code || placeLoading) return;
+  const fresh = state.placeForecast?.code === trip.dest.code && Date.now() - state.placeForecast.at < 30 * 60 * 1000;
+  if (fresh && !force) return;
+  if (!force && placeFailed.code === trip.dest.code && Date.now() - placeFailed.at < PLACE_RETRY_MS) return;
+  placeLoading = true;
+  getPlaceForecast(trip.dest, { force })
+    .then((fc) => {
+      state.placeForecast = fc;
+      placeFailed = { code: null, at: 0 };
+    })
+    .catch(() => {
+      placeFailed = { code: trip.dest.code, at: Date.now() };
+    })
+    .finally(() => {
+      placeLoading = false;
+      if (['app', 'partir'].includes(currentView())) paint();
+    });
+}
+
+// La liste de la sortie (engine/sac.js), recalculée quand la sortie, la météo ou les réglages changent (pas à chaque
+// case cochée) ; la demi-heure qui passe compte aussi.
+let tripCache = { key: '', plan: null };
+function tripPlan() {
+  const trip = liveTrip();
+  if (!trip || !state.bundle || !state.household) return null;
+  const now = parisNow();
+  const place = tripForecast(trip);
+  const fc = place ?? state.forecast;
+  const { checks, ...shape } = trip;
+  const h = state.household;
+  const key = JSON.stringify([shape, place?.at ?? null, state.forecast?.at ?? null, h.children, h.outing_window, h.commune.code, now.date, Math.floor(toMin(now.time) / 30)]);
+  if (tripCache.key === key) return { ...tripCache.plan, loading: !place && placeLoading };
+  const children = trip.kids.map((id) => state.household.children.find((c) => c.id === id)).filter(Boolean)
+    .map((c) => ({ id: c.id, name: c.name || `Enfant ${state.household.children.indexOf(c) + 1}`, profile: engineProfile(profileOf(state.household, c.id)), care: c.care ?? {} }));
+  // Sans aucune météo (hors ligne, premier lancement), la liste reste entière, sans ce que demande le temps.
+  const plan = planTrip({
+    trip, children, forecast: fc?.data ?? { daily: { time: [] }, hourly: { time: [] } }, bundle: state.bundle,
+    window: state.household.outing_window, today: now.date, now: now.time, weather: Boolean(place),
+  });
+  plan.nights = nightsOf(trip.date, trip.end_date);
+  tripCache = { key, plan };
+  return { ...plan, loading: !place && placeLoading };
+}
+
+// Pour les entrées de Journée et de Nuit : où et quand, et ce qu'il reste à prendre (« Reste 11 »).
+function tripInfo() {
+  const trip = liveTrip();
+  if (!trip) return null;
+  const plan = tripPlan();
+  const keys = [...(plan?.list.groups.flatMap((g) => g.items.map((x) => x.key)) ?? []), ...state.packExtras.map((n) => `vos:${n}`)];
+  return { label: P.tripLabel(trip, parisNow().date), left: keys.filter((k) => !trip.checks?.[k]).length };
+}
+
+// L'écran : le formulaire sans sortie à venir (ou pour la modifier), sinon la liste.
+function partirHtml() {
+  const r = route();
+  const live = liveTrip();
+  state.tripLive = Boolean(live);
+  if (!live || r === 'partir/modifier') {
+    if (!state.draft) state.draft = tripDraft(r === 'partir/nuit');
+    return P.viewPartirForm(state);
+  }
+  state.now = parisNow().time;
+  loadPlace();
+  return P.viewPartirList(state, tripPlan());
+}
+
 // Brouillon d'un écran de saisie : premier lancement, réglages (commune), fiche d'un enfant (#enfant/identifiant ou nouveau).
 function newDraft(view) {
   const now = parisNow().date;
@@ -399,6 +535,7 @@ function paint() {
   else if (view === 'onboarding') html = V.viewOnboarding(state);
   else if (view === 'recevoir') html = V.viewReceive(state);
   else if (view === 'enfant') html = V.viewChild(state);
+  else if (view === 'partir') html = partirHtml();
   else if (view === 'reglages') {
     state.updateLink = scriptableLink();
     state.androidLink = androidLink();
@@ -423,6 +560,7 @@ function paint() {
     // Version navigateur sur Android : le widget Maison renvoie vers l'app Android (lien qui l'ouvre ou la télécharge).
     if (state.device === 'android' && !host && state.household) state.androidLink = androidLink();
     shown = state.tab === 'dehors' ? dehorsCtx() : null;
+    state.tripInfo = tripInfo();
     html = V.viewApp(state, shown ?? compute('aujourdhui'));
   }
   if (view !== 'app') shown = null;
@@ -933,7 +1071,8 @@ async function loadData({ force = false } = {}) {
   }
   state.loading = false;
   writeSwData();
-  if (currentView() === 'app') paint();
+  if (['app', 'partir'].includes(currentView())) paint();
+  loadPlace({ force });
   if (force && !state.error && !state.forecast?.offline) toast(`Météo à jour (${state.updatedAt})`);
   try {
     state.climate = await getClimate(commune, parisNow().date);
@@ -959,6 +1098,135 @@ function changeCommune(commune) {
 }
 
 const actions = {
+  // ——— Partir ———
+  'dest-home'() {
+    state.draft.dest = state.household.commune;
+    state.draft.query = state.household.commune.nom;
+    state.results = [];
+    paint();
+  },
+  'pick-dest'(el) {
+    const commune = state.results[Number(el.dataset.index)];
+    if (!commune) return;
+    state.draft.dest = commune;
+    state.draft.query = commune.nom;
+    state.results = [];
+    paint();
+  },
+  'trip-night'(el) {
+    const d = state.draft;
+    d.night = el.dataset.value === 'oui';
+    d.end_date = d.night ? addDays(d.date, 1) : d.date;
+    d.end = d.night ? '17:00' : fmtMin(Math.min(toMin(d.start) + 4 * 60, 23 * 60 + 30));
+    d.error = null;
+    paint();
+  },
+  'trip-car'(el) {
+    state.draft.car = el.dataset.value === 'oui';
+    paint();
+  },
+  'trip-mode'(el) {
+    const d = state.draft;
+    const v = el.dataset.value;
+    d.modes = d.modes.includes(v) ? d.modes.filter((m) => m !== v) : [...d.modes, v];
+    paint();
+  },
+  'trip-kid'(el) {
+    const d = state.draft;
+    const v = el.dataset.value;
+    d.kids = d.kids.includes(v) ? d.kids.filter((k) => k !== v) : [...d.kids, v];
+    paint();
+  },
+  'trip-room'(el) {
+    const S = state.bundle.rules.sac;
+    state.draft.room_c = clamp(state.draft.room_c + Number(el.dataset.value), S.room_c.min, S.room_c.max);
+    paint();
+  },
+  'trip-bed'(el) {
+    state.draft.bed = el.dataset.value === 'oui';
+    paint();
+  },
+  // « Préparer le sac » : la sortie est gardée ; même lieu et même jour, les cases déjà cochées restent.
+  'trip-go'() {
+    const d = state.draft;
+    if (!d?.dest || !d.kids.length) return;
+    const now = parisNow();
+    const end = { end_date: d.night ? d.end_date : d.date, end: d.end };
+    if (!d.night && toMin(d.end) <= toMin(d.start)) d.error = 'Le retour doit venir après le départ.';
+    else if (tripEnd(end) <= `${now.date}T${now.time}`) d.error = 'Ce retour est déjà passé : choisissez un autre jour ou une autre heure.';
+    else d.error = null;
+    if (d.error) {
+      paint();
+      return;
+    }
+    const before = state.trip;
+    const same = before && !before.cleared && before.dest?.code === d.dest.code && before.date === d.date;
+    saveTrip({
+      v: 1, dest: d.dest, date: d.date, start: d.start, ...end, car: d.car, modes: orderModes(d.modes), kids: d.kids,
+      room_c: d.room_c, bed: d.bed, checks: same ? before.checks ?? {} : {}, at: Date.now(),
+    });
+    loadPlace();
+    navigate('partir');
+    window.scrollTo(0, 0);
+  },
+  // Une chose mise dans le sac (ou ressortie) : la case suit, la ligne recule sans bouger.
+  pack(el) {
+    const trip = state.trip;
+    if (!trip) return;
+    const key = el.dataset.value;
+    const checks = { ...(trip.checks ?? {}) };
+    if (checks[key]) delete checks[key];
+    else checks[key] = true;
+    saveTrip({ ...trip, checks });
+    paint();
+    app.querySelector(`[data-action="pack"][data-value="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  },
+  'pack-remove'(el) {
+    const name = el.dataset.value;
+    state.packExtras = state.packExtras.filter((n) => n !== name);
+    store.savePackExtras(state.packExtras);
+    paint();
+  },
+  async 'pack-share'() {
+    const plan = tripPlan();
+    if (!plan) return;
+    const text = P.tripText(state, plan);
+    if (host === 'android' && ask(() => android.share(text), false) !== false) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Superbébé', text });
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    if (await copy(text)) toast('Liste copiée : collez-la dans un message.');
+  },
+  'trip-clear'() {
+    if (!state.confirmClear) {
+      state.confirmClear = true;
+      paint();
+      return;
+    }
+    state.confirmClear = false;
+    saveTrip({ ...state.trip, cleared: true, checks: {} });
+    toast('Sortie effacée.');
+    navigate('');
+  },
+  // Une habitude notée pour partir (la liste, ou la fiche de l'enfant) : biberons (ou non), cuillère, tétine, doudou, couches.
+  care(el) {
+    const { kid, key, value } = el.dataset;
+    const child = state.household.children.find((c) => c.id === kid);
+    if (!child || !value) return;
+    const care = { ...(child.care ?? {}) };
+    if (key === 'biberon') care.biberon = value === 'non' ? false : { every_h: Number(value) };
+    else care[key] = value === 'oui';
+    updateChild({ care }, kid);
+    paint();
+  },
+  'care-bottle'(el) {
+    actions.care({ dataset: { kid: el.dataset.kid, key: 'biberon', value: el.dataset.value } });
+  },
   reload: () => location.reload(),
   'apply-update': () => location.reload(),
   refresh: () => loadData({ force: true }),
@@ -1554,7 +1822,10 @@ const actions = {
 let searchTimer = null;
 document.addEventListener('input', (event) => {
   if (event.target.id === 'child-name' && state.draft) state.draft.name = event.target.value;
-  if (event.target.id !== 'commune-q' || !state.draft) return;
+  // Recherche d'une commune : celle du foyer (réglages, premier lancement), ou là où l'on va (Partir).
+  const field = { 'commune-q': ['commune-results', 'pick-commune'], 'dest-q': ['dest-results', 'pick-dest'] }[event.target.id];
+  if (!field || !state.draft) return;
+  const [listId, pick] = field;
   state.draft.query = event.target.value;
   clearTimeout(searchTimer);
   searchTimer = setTimeout(async () => {
@@ -1567,9 +1838,9 @@ document.addEventListener('input', (event) => {
     }
     if (state.draft?.query !== query) return;
     state.results = results;
-    const list = document.getElementById('commune-results');
+    const list = document.getElementById(listId);
     if (!list) return;
-    list.innerHTML = V.communeResults(results);
+    list.innerHTML = V.communeResults(results, pick);
     list.hidden = results.length === 0;
   }, 250);
 });
@@ -1597,6 +1868,22 @@ document.addEventListener('change', (event) => {
     paint();
   }
   if (id === 'reminder-at' && /^\d{2}:\d{2}$/.test(value)) setReminder({ ...state.reminder, at: value });
+  // Partir : le jour et l'heure du départ et du retour.
+  if (d && currentView() === 'partir' && ['trip-date', 'trip-start', 'trip-end', 'trip-end-date'].includes(id)) {
+    if (id === 'trip-date') {
+      const nights = d.night ? nightsOf(d.date, d.end_date) : 0;
+      d.date = value;
+      d.end_date = addDays(value, nights);
+    }
+    if (id === 'trip-start') {
+      d.start = value;
+      if (!d.night && toMin(d.end) <= toMin(value)) d.end = fmtMin(Math.min(toMin(value) + 4 * 60, 23 * 60 + 30));
+    }
+    if (id === 'trip-end') d.end = value;
+    if (id === 'trip-end-date') d.end_date = value;
+    d.error = null;
+    paint();
+  }
   if ((id === 'from' || id === 'to') && currentView() === 'reglages') {
     const next = { ...state.profile.outing_window, [id]: value };
     if (toMin(next.to) - toMin(next.from) < state.profile.outing_duration_h * 60) {
@@ -1607,6 +1894,20 @@ document.addEventListener('change', (event) => {
     }
     paint();
   }
+});
+
+// Vos affaires (Partir) : un objet ajouté est gardé pour les sorties suivantes ; le champ reste ouvert pour le suivant.
+document.addEventListener('submit', (event) => {
+  if (event.target.dataset?.form !== 'pack-add') return;
+  event.preventDefault();
+  const name = (document.getElementById('pack-new')?.value ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (!name) return;
+  if (!state.packExtras.some((n) => n.toLowerCase() === name.toLowerCase())) {
+    state.packExtras = [...state.packExtras, name];
+    store.savePackExtras(state.packExtras);
+  }
+  paint();
+  document.getElementById('pack-new')?.focus({ preventScroll: true });
 });
 
 document.addEventListener('click', (event) => {
@@ -1779,6 +2080,8 @@ async function boot() {
     }
     const climate = store.climate();
     if (climate?.code === state.profile.commune.code) state.climate = climate.years;
+    const place = store.placeForecast();
+    if (place && place.code === state.trip?.dest?.code) state.placeForecast = { ...place, offline: false };
     store.markDay(state.today);
     syncHost();
   }

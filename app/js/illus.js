@@ -1,7 +1,8 @@
 // Illustrations de l'app, dessinées dans le code (aucune image) : le ciel en volumes doux, par dégradés, et les vêtements
 // en deux tons à partir des tracés du moteur (engine/drawings.js, partagé avec les widgets : lu ici, jamais modifié).
 // Les dégradés sont posés une fois dans la page (ensureDefs) et repris par identifiant.
-import { DRAWINGS } from '../../engine/drawings.js';
+import { DRAWINGS, ITEM_DRAWINGS } from '../../engine/drawings.js';
+import { OBJECTS } from './objets.js';
 
 // Une teinte par famille de vêtements : [haut de l'aplat, bas de l'aplat, trait]. Elle aide à reconnaître la pièce sans lire.
 const FAMILIES = {
@@ -14,6 +15,8 @@ const FAMILIES = {
   tete: ['#ece2fa', '#bda1e8', '#583796'],
   pluie: ['#dff4f1', '#9ddbd3', '#1f7d75'],
   soleil: ['#fff4cf', '#ffd978', '#a87200'],
+  // Les repas de la liste « Partir » (biberon, lait, bavoir…) : blanc de lait, trait gris chaud.
+  lait: ['#fffdf8', '#ebe4d2', '#6f6553'],
 };
 
 const FAMILY_OF = {
@@ -45,6 +48,22 @@ export function garment(id, { size = 40, label = '' } = {}) {
   const a11y = label ? ` role="img" aria-label="${label.replace(/"/g, '&quot;')}"` : ' aria-hidden="true"';
   return `<svg class="drawing garment" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${ink}" `
     + `stroke-width="${size >= 56 ? 1.15 : 1.35}" stroke-linecap="round" stroke-linejoin="round"${a11y}>${body}</svg>`;
+}
+
+// Une chose de la liste « Partir » : un objet (objets.js), sinon un vêtement du moteur (son identifiant de tenue).
+export const drawable = (id) => Boolean(OBJECTS[id] || DRAWINGS[ITEM_DRAWINGS[id]] || DRAWINGS[id]);
+export function packDrawing(id, { size = 30 } = {}) {
+  const o = OBJECTS[id];
+  if (!o) return garment(ITEM_DRAWINGS[id] ?? id, { size });
+  const [, , ink] = FAMILIES[o.family];
+  const fill = `url(#sbx-g-${o.family})`;
+  const parts = o.drawing ? DRAWINGS[o.drawing] : o.parts;
+  const body = parts.map((p) => {
+    if (p.c) return `<circle cx="${p.c[0]}" cy="${p.c[1]}" r="${p.c[2]}" fill="${p.fill ? ink : fill}"${p.fill ? ' stroke="none"' : ''}/>`;
+    return `<path d="${p.d}" fill="${p.fill ? ink : /z\s*$/i.test(p.d) ? fill : 'none'}"/>`;
+  }).join('');
+  return `<svg class="drawing garment" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${ink}" `
+    + `stroke-width="${size >= 56 ? 1.15 : 1.35}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
 
 // Un nuage modelé : une silhouette (trois bosses et un socle) en dégradé vertical, un reflet par bosse, une ombre au pied.

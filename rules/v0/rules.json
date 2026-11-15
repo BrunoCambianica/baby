@@ -544,6 +544,35 @@
       "bands": [20, 40, 60, 80, 100]
     }
   },
+  "sac": {
+    "doc": "Partir (une sortie loin de chez soi, une nuit ailleurs) : la liste de ce qu'on emporte, rangée par contenant (groups : le sac à langer, la valise avec une nuit, le matériel, vos affaires). Suggestions pratiques, sans portée sanitaire : les quantités suivent la durée éveillée (la durée moins night_hours par nuit), l'âge et les habitudes notées pour l'enfant ; ce que demande le temps vient de la journée du moteur, calculée avec la météo de là-bas. Une habitude pas encore notée devient une question dans la liste. Voir engine/sac.js.",
+    "days_ahead": 7,
+    "max_nights": 3,
+    "night_hours": 12,
+    "room_c": { "default": 19, "min": 14, "max": 28 },
+    "groups": ["sac", "valise", "materiel", "vos"],
+    "diapers": {
+      "note": "Une couche toutes les every_h heures éveillées selon l'âge (until_months exclu), per_night par nuit, et spare de plus. La question « encore des couches ? » se pose à partir de ask_from_months ; sans réponse, les couches restent dans la liste.",
+      "every_h": [{ "until_months": 3, "h": 2.5 }, { "until_months": 12, "h": 3 }, { "until_months": null, "h": 4 }],
+      "per_night": 2,
+      "spare": 1,
+      "ask_from_months": 18
+    },
+    "bottle": {
+      "note": "Biberons : un toutes les every_h heures, l'intervalle noté par le parent (choix proposés) ; le lait en doses, plus spare_doses. Avec une nuit : max_with_nights biberons, lavés sur place, et la boîte de lait.",
+      "every_h": [2, 2.5, 3, 3.5, 4],
+      "default_every_h": 3,
+      "max_with_nights": 3,
+      "spare_doses": 1
+    },
+    "spoon": { "ask_from_months": 4, "meals": ["12:00", "19:00"] },
+    "snack": { "from_months": 12, "at": "16:00" },
+    "water_from_months": 12,
+    "pacifier": { "count": 2 },
+    "sleepbag_until_months": 36,
+    "shared_items": ["lingettes", "creme_change", "tapis_langer", "sac_linge", "poussette", "porte_bebe", "habillage_pluie", "parapluie", "pare_soleil", "thermometre", "babyphone", "toilette"],
+    "valise_relays": ["relay.sleep.basics"]
+  },
   "relay_priority": [
     "relay.vigilance.active",
     "relay.cold.avoid_outings",
