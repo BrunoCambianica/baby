@@ -11,3 +11,7 @@ deploy/.env
 
 # Impeccable (skill de design) : le moteur natif se retélécharge tout seul, avec vérification de son empreinte.
 .claude/skills/impeccable/scripts/bin/
+build/
+*.aab
+*.jks
+keystore.properties

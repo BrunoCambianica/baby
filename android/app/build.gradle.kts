@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -34,9 +35,27 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Signature de publication (clé d'importation du Play Store), lue hors du dépôt : voir tools/creer-cle-aab.sh.
+    // Sans ce fichier, la version release n'est pas signée (les tests et l'APK de débogage n'en ont pas besoin).
+    val cleProps = Properties().apply {
+        val f = File(System.getenv("SB_KEYSTORE_PROPS") ?: "${System.getProperty("user.home")}/.config/superbebe/keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    signingConfigs {
+        if (cleProps.containsKey("storeFile")) {
+            create("publication") {
+                storeFile = file(cleProps.getProperty("storeFile"))
+                storePassword = cleProps.getProperty("storePassword")
+                keyAlias = cleProps.getProperty("keyAlias")
+                keyPassword = cleProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("publication")?.let { signingConfig = it }
         }
     }
 }
