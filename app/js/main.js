@@ -11,6 +11,7 @@ import { dayLong, dayShort } from './format.js';
 import { ageLabel, birthOf, daysInMonth, feedbackStats, fromConfig, fromShared, isNewer, liveSwaps, migrate, newChild, outingHours, profileOf, withFeedback } from './household.js';
 import { closeSheet, openSheet } from './listes.js';
 import * as P from './partir.js';
+import * as mesure from './stats.js';
 import { store } from './storage.js';
 import * as V from './views.js';
 
@@ -581,6 +582,7 @@ function paint() {
   app.classList.toggle('anim', now - enteredAt < REPLAY_MS);
   app.classList.toggle('tabbed', now - tabbedAt < REPLAY_MS);
   lastKey = html.includes('class="boot"') ? '' : key;
+  if (lastKey) mesure.view(view === 'app' ? `${state.tab}` : view === 'onboarding' ? `onboarding/${state.draft?.step ?? 0}` : view === 'enfant' ? 'enfant' : route() || view);
   lastTab = tab;
   lastHtml = html;
   // Les animations d'ambiance (ciel, étoiles) reprennent où elles en étaient, l'écran a beau être redessiné : leur
@@ -1068,6 +1070,7 @@ async function loadData({ force = false } = {}) {
     state.error = null;
   } catch (e) {
     state.error = 'Météo indisponible pour le moment. Vérifiez la connexion.';
+    mesure.event('erreur/meteo');
   }
   state.loading = false;
   writeSwData();
@@ -1920,6 +1923,9 @@ document.addEventListener('click', (event) => {
     }
     if (!step.dataset.action) setTimeout(paint, 400);
   }
+  // Lien vers un autre site : on compte le site (jamais l'adresse complète).
+  const link = event.target.closest('a[href]');
+  if (link && link.host && link.host !== location.host) mesure.event(`lien/${link.host}`);
   const el = event.target.closest('[data-action]');
   // Une liste déroulante agit au choix (événement change), pas au toucher : sinon elle ne s'ouvre pas sur téléphone.
   if (!el || el.disabled || el.tagName === 'SELECT') return;
@@ -1927,6 +1933,7 @@ document.addEventListener('click', (event) => {
   if (!handler) return;
   event.preventDefault();
   const { action, value, cat, size } = el.dataset;
+  mesure.click(action, value);
   state.pulse = { action, value, cat, size, at: Date.now() };
   handler(el);
 });
@@ -1934,6 +1941,7 @@ document.addEventListener('click', (event) => {
 document.addEventListener('toggle', (event) => {
   const name = event.target.dataset?.details;
   if (!name) return;
+  mesure.event(`carte/${name}/${event.target.open ? 'ouvre' : 'ferme'}`);
   // Une carte dépliée d'office (« Bien porter » avant 4 mois) reste repliée une fois que le parent l'a repliée.
   state.closed ??= new Set();
   if (event.target.open) {
@@ -2060,6 +2068,7 @@ function loadApkLatest() {
 }
 
 async function boot() {
+  mesure.start({ host, standalone, device: state.device, returning: Boolean(state.household), hour: Number(parisNow().time.slice(0, 2)) });
   takeImport();
   pullReadings();
   loadApkLatest();
@@ -2069,6 +2078,7 @@ async function boot() {
     state.sourcesById = new Map(state.bundle.sources.sources.map((s) => [s.id, s]));
   } catch (e) {
     state.error = 'Impossible de charger l\'application. Vérifiez la connexion, puis rechargez.';
+    mesure.event('erreur/chargement');
     paint();
     return;
   }

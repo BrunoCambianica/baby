@@ -981,7 +981,7 @@ function sourcesPage(ctx) {
     </section>
     <section>
       <h2>Confidentialité</h2>
-      <p>Pas de compte, pas de publicité, pas de mesure d'audience : le profil de l'enfant reste sur le téléphone. Le détail : <a href="../confidentialite/">ce qui reste sur le téléphone, et ce qui en part</a>.</p>
+      <p>Pas de compte, pas de publicité, pas de cookie : le profil de l'enfant reste sur le téléphone. Le détail : <a href="../confidentialite/">ce qui reste sur le téléphone, et ce qui en part</a>.</p>
     </section>`;
   return {
     path,
@@ -1145,7 +1145,7 @@ function coucheDePlusPage(ctx) {
 function confidentialitePage(ctx) {
   const path = 'guide/confidentialite/';
   const body = `
-    <p class="lead">Pas de compte, pas de publicité, pas de mesure d'audience. <strong>Le profil de votre enfant reste sur votre téléphone.</strong></p>
+    <p class="lead">Pas de compte, pas de publicité, pas de cookie. <strong>Le profil de votre enfant reste sur votre téléphone.</strong></p>
     <section>
       <h2>Ce qui reste sur votre téléphone</h2>
       <p>Le mois de naissance de l'enfant et, si vous le voulez, son prénom ou un surnom ; la commune, les réglages, la garde-robe, les températures notées et vos réponses « il avait trop chaud, juste, trop froid ».</p>
@@ -1160,6 +1160,10 @@ function confidentialitePage(ctx) {
         <li><strong>Les retours de test</strong> : un résumé sans prénom (âges, modes de sortie, réponses), que vous envoyez vous-même si vous le voulez.</li>
       </ul>
       <p>Le rappel du soir est calculé sur le téléphone, par l'app Android ou par le widget iPhone.</p>
+    </section>
+    <section>
+      <h2>Mesure d'audience</h2>
+      <p>L'app (pas les pages du guide) compte, sans cookie et sans identifiant, avec GoatCounter : les écrans ouverts (Journée, Nuit, Achats, Réglages), les boutons touchés et leurs choix dans une liste fermée (onglet, jour, mode de sortie), le type d'appareil, le navigateur, la taille de l'écran et le pays. Jamais le prénom, la commune, l'âge de l'enfant ni vos réglages.</p>
     </section>
     <section>
       <h2>Hébergement</h2>
@@ -1177,7 +1181,7 @@ function confidentialitePage(ctx) {
     path,
     title: 'Confidentialité | Superbébé',
     h1: 'Confidentialité',
-    description: 'Superbébé fonctionne sans compte, sans publicité ni mesure d\'audience : le profil de l\'enfant reste sur le téléphone. Ce qui en part (météo, commune) et pourquoi, et comment tout effacer.',
+    description: 'Superbébé fonctionne sans compte, sans publicité ni cookie : le profil de l\'enfant reste sur le téléphone. Ce qui en part (météo, commune) et pourquoi, et comment tout effacer.',
     crumbs: [HOME, crumb('Confidentialité', path)],
     citations: [],
     body,
