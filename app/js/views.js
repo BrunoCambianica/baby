@@ -9,7 +9,7 @@ import { CATEGORY_DRAWINGS, drawingSvg, ITEM_DRAWINGS } from '../../engine/drawi
 import { garment, skyArt } from './illus.js';
 import { hoursText, tripRow } from './partir.js';
 
-export const VERSION = '0.32.1';
+export const VERSION = '0.32.2';
 // Durées de sortie proposées, en heures : 30 minutes (les courses, l'école), puis 1 à 4 h (une sortie de 4 h peut avoir
 // un changement en route).
 export const OUTING_HOURS = [0.5, 1, 2, 3, 4];
@@ -1622,5 +1622,9 @@ export function viewAbout(state) {
     <section class="group"><h2 class="group-title">Crédits</h2>
       <div class="group-body"><div class="row column prose"><p>Météo : Open-Meteo (CC BY 4.0), modèles de Météo-France et du CEPMMT. Qualité de l'air : Open-Meteo, prévisions du service Copernicus de surveillance de l'atmosphère (CAMS), indice européen ; les repères pollution s'affichent quand un polluant est prévu au-dessus de son seuil d'information (Code de l'environnement), ce qui n'est pas un épisode déclaré par la préfecture. Communes : geo.api.gouv.fr. Icônes : Tabler Icons (licence MIT).</p></div></div>
     </section>
+    ${state.host === 'android' ? '' : `<section class="group"><h2 class="group-title">Soutenir Superbébé</h2>
+      <div class="group-body"><div class="row column prose"><p>Superbébé reste gratuit, sans compte ni publicité. Si elle vous sert, un don libre (Liberapay) aide à la faire vivre ; elle fonctionne pareil sans.</p>
+      <p><a class="btn small tint" href="https://liberapay.com/Superbebe" target="_blank" rel="noopener">Faire un don</a></p></div></div>
+    </section>`}
   </div>`;
 }
