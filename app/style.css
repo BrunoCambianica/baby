@@ -878,3 +878,6 @@ textarea { min-height: 120px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .sheet-scrim, .chev { transition: none; }
 }
+
+/* Réglages, Confidentialité : la ligne « Compter mes visites » et son choix Oui / Non. */
+.prose li.row-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; margin-left: -1.2em; }

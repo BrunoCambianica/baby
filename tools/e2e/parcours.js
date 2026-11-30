@@ -202,6 +202,20 @@ await test('Reprise du profil 0.5 : il devient le premier enfant, garde-robe, ch
   assert((await page.textContent('.hero-big')).includes('20,5'), 'relevé de la chambre perdu');
 });
 
+await test('À propos : « Compter mes visites » coupe puis remet la mesure d\'audience de cet appareil', async (use) => {
+  const page = use(await phone({ init: `if (!localStorage.getItem('sb.profil')) { ${seed(household([LEO]))} }` }));
+  await page.goto(`${APP}#apropos`);
+  const row = page.locator('[aria-label="Compter mes visites"]');
+  await row.scrollIntoViewIfNeeded();
+  assert((await row.locator('[aria-checked="true"]').textContent()) === 'Oui', 'la mesure compte par défaut');
+  await shot(page, 'l1-apropos-mesure');
+  await row.locator('text=Non').click();
+  assert((await page.evaluate(() => localStorage.getItem('skipgc'))) === 't', 'drapeau de coupure absent');
+  assert((await row.locator('[aria-checked="true"]').textContent()) === 'Non', 'choix Non non affiché');
+  await row.locator('text=Oui').click();
+  assert((await page.evaluate(() => localStorage.getItem('skipgc'))) === null, 'drapeau non retiré');
+});
+
 await test('Deuxième enfant : fiche, pastilles, tenue et mode propres à chacun', async (use) => {
   const page = use(await phone({ init: `if (!localStorage.getItem('sb.profil')) { ${seed(household([LEO]))} }` }));
   await page.goto(`${APP}#reglages`);

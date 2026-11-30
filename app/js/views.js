@@ -9,7 +9,7 @@ import { CATEGORY_DRAWINGS, drawingSvg, ITEM_DRAWINGS } from '../../engine/drawi
 import { garment, skyArt } from './illus.js';
 import { hoursText, tripRow } from './partir.js';
 
-export const VERSION = '0.32.2';
+export const VERSION = '0.32.3';
 // Durées de sortie proposées, en heures : 30 minutes (les courses, l'école), puis 1 à 4 h (une sortie de 4 h peut avoir
 // un changement en route).
 export const OUTING_HOURS = [0.5, 1, 2, 3, 4];
@@ -1606,7 +1606,10 @@ export function viewAbout(state) {
         <li>Widget iPhone : le script copié dans Scriptable contient les réglages et les prénoms ; selon vos réglages iCloud, Scriptable peut le ranger dans iCloud Drive.</li>
         <li>La météo et la qualité de l'air sont demandées à Open-Meteo avec les coordonnées du centre de la commune, rien d'autre.</li>
         <li>« Ma position » envoie une position arrondie à environ 1 km à geo.api.gouv.fr, sans la conserver.</li>
-        <li>Ni publicité, ni cookie. Une mesure d'audience sans cookie (GoatCounter) compte les écrans ouverts et les boutons touchés, le navigateur, la taille de l'écran et le pays, sans identifiant, ni prénom, ni commune, ni réglage.</li>
+        <li>Ni publicité, ni cookie. Une mesure d'audience sans cookie (GoatCounter) compte les écrans ouverts, les boutons touchés, la version de l'app, depuis combien de temps vous l'utilisez (en tranches larges), le résultat d'une autorisation ou d'un partage, le navigateur, la taille de l'écran et le pays, sans identifiant, ni prénom, ni commune, ni réglage.</li>
+        <li class="row-switch">Compter mes visites dans cette mesure :
+          <span class="seg" role="radiogroup" aria-label="Compter mes visites">${[['on', 'Oui'], ['off', 'Non']].map(([v, l]) =>
+            `<button role="radio" aria-checked="${(state.measureOff ? 'off' : 'on') === v}" data-action="measure" data-value="${v}">${l}</button>`).join('')}</span></li>
       </ul></div></div>
     </section>
     ${state.api ? `<section class="group"><h2 class="group-title">Serveur de Superbébé</h2>

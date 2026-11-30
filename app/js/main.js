@@ -561,6 +561,7 @@ function paint() {
     // Version navigateur sur Android : le widget Maison renvoie vers l'app Android (lien qui l'ouvre ou la télécharge).
     if (state.device === 'android' && !host && state.household) state.androidLink = androidLink();
     shown = state.tab === 'dehors' ? dehorsCtx() : null;
+    if (shown?.result.journee) mesure.sky(shown.result.journee.band);
     state.tripInfo = tripInfo();
     html = V.viewApp(state, shown ?? compute('aujourdhui'));
   }
@@ -652,6 +653,7 @@ function setReminder(next) {
   if (webPush) {
     pushSubscription(next).then((status) => {
       state.reminderState = status;
+      if (next.on) mesure.result('notifications', status === 'on' ? 'accorde' : status === 'refuse' ? 'refuse' : 'indisponible');
       if (status === 'refuse') toast('Notifications refusées : autorisez-les dans les réglages du téléphone.');
       paint();
     });
@@ -1357,6 +1359,12 @@ const actions = {
     updateHousehold({ outfit_view: el.dataset.value });
     paint();
   },
+  // Réglages, Confidentialité : compter ou non les visites de cet appareil dans la mesure d'audience.
+  measure(el) {
+    mesure.setMuted(el.dataset.value === 'off');
+    state.measureOff = mesure.isMuted();
+    paint();
+  },
   reminder(el) {
     setReminder({ ...state.reminder, on: el.dataset.value === 'on' });
   },
@@ -1448,6 +1456,7 @@ const actions = {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.family = { secret, version: 1, dirty: false, synced_at: Date.now() };
       store.saveFamily(state.family);
+      mesure.result('famille', 'cree');
       paint();
       await actions['family-share']();
     } catch (e) {
@@ -1487,6 +1496,7 @@ const actions = {
     replaceHousehold(fromShared(j.shared, state.household));
     state.family = { secret: j.secret, version: j.version, dirty: false, synced_at: Date.now() };
     store.saveFamily(state.family);
+    mesure.result('famille', 'rejointe');
     state.joining = null;
     syncHost();
     writeSwData();
@@ -1631,24 +1641,29 @@ const actions = {
     const canvas = ficheCanvas(data, M, dayLong(ctx.date));
     if (host === 'android') {
       const png = canvas.toDataURL('image/png').split(',')[1];
-      if (androidAtLeast(0, 7) && ask(() => android.shareImage(png, text), false)) return;
-      if (ask(() => android.share(text), false) !== false) return;
+      if (androidAtLeast(0, 7) && ask(() => android.shareImage(png, text), false)) return mesure.result('fiche', 'partagee');
+      if (ask(() => android.share(text), false) !== false) return mesure.result('fiche', 'partagee');
     }
     try {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       const file = blob && new File([blob], `superbebe-${ctx.date}.png`, { type: 'image/png' });
       if (file && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text });
+        mesure.result('fiche', 'partagee');
         return;
       }
       if (navigator.share) {
         await navigator.share({ title: 'Superbébé', text });
+        mesure.result('fiche', 'partagee');
         return;
       }
     } catch (e) {
       if (e.name === 'AbortError') return;
     }
-    if (await copy(text)) toast('Fiche copiée : collez-la dans votre messagerie.');
+    if (await copy(text)) {
+      mesure.result('fiche', 'partagee');
+      toast('Fiche copiée : collez-la dans votre messagerie.');
+    }
   },
   async share() {
     const ctx = compute(state.day);
@@ -1675,8 +1690,10 @@ const actions = {
       async (pos) => {
         try {
           const commune = await communeAt(pos.coords.latitude, pos.coords.longitude);
-          if (commune) changeCommune(commune);
-          else toast('Commune introuvable : saisissez-la.');
+          if (commune) {
+            changeCommune(commune);
+            mesure.result('commune', 'choisie');
+          } else toast('Commune introuvable : saisissez-la.');
         } catch (e) {
           toast('Recherche impossible : saisissez la commune.');
         }
@@ -1693,6 +1710,7 @@ const actions = {
     const commune = state.results[Number(el.dataset.index)];
     if (!commune) return;
     changeCommune(commune);
+    mesure.result('commune', 'choisie');
     paint();
   },
   'draft-transport'(el) {
@@ -1769,7 +1787,7 @@ const actions = {
     const prompt = state.installPrompt;
     if (!prompt) return;
     prompt.prompt();
-    prompt.userChoice.finally(() => {
+    prompt.userChoice.then((choice) => mesure.result('installation', choice?.outcome === 'accepted' ? 'accepte' : 'ignore')).catch(() => {}).finally(() => {
       state.installPrompt = null;
       paint();
     });
@@ -2068,7 +2086,11 @@ function loadApkLatest() {
 }
 
 async function boot() {
-  mesure.start({ host, standalone, device: state.device, returning: Boolean(state.household), hour: Number(parisNow().time.slice(0, 2)) });
+  mesure.start({
+    host, standalone, device: state.device, returning: Boolean(state.household), hour: Number(parisNow().time.slice(0, 2)),
+    version: V.VERSION, apk: state.androidVersion, days: store.daysSinceFirst(), search: location.search,
+  });
+  state.measureOff = mesure.isMuted();
   takeImport();
   pullReadings();
   loadApkLatest();

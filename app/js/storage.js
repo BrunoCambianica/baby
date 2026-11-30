@@ -24,6 +24,8 @@ const KEYS = {
   trip: 'sb.partir',
   placeForecast: 'sb.meteo-partir',
   packExtras: 'sb.partir-affaires',
+  // Date du premier lancement sur ce téléphone (ms) : sert seulement à ranger l'usage en tranches (j0, j1, j2-3…).
+  firstSeen: 'sb.premier',
 };
 
 function read(key, fallback) {
@@ -85,6 +87,13 @@ export const store = {
   savePlaceForecast: (entry) => write(KEYS.placeForecast, entry),
   packExtras: () => { const v = read(KEYS.packExtras, []); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; },
   savePackExtras: (list) => write(KEYS.packExtras, list),
+  // Premier lancement : enregistré à l'appel, puis relu ; nombre de jours écoulés depuis.
+  daysSinceFirst: () => {
+    const now = Date.now();
+    let at = read(KEYS.firstSeen, 0);
+    if (!(at > 0)) { at = now; write(KEYS.firstSeen, at); }
+    return Math.max(0, (now - at) / 86400000);
+  },
   promoHidden: () => read(KEYS.promo, false),
   hidePromo: () => write(KEYS.promo, true),
   clear() {

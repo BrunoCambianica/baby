@@ -95,6 +95,6 @@ Réglages, **Envoyer les profils** : un lien part par la messagerie de votre cho
 ## Bon à savoir
 
 - **Ce n'est pas un avis médical.** Les repères de santé viennent de sources publiques (Santé publique France, ministère de la Santé, Météo-France…), citées dans l'app. En cas de doute sur la santé de bébé, appelez votre médecin. Urgence : 15 ou 112.
-- **Vos données restent sur votre téléphone** : pas de compte, pas de publicité, pas de cookie. Seule une mesure d'audience anonyme (GoatCounter) compte les écrans ouverts et les boutons touchés, sans prénom ni commune. Les prénoms ne quittent le téléphone que dans le lien que vous envoyez vous-même à l'autre parent.
+- **Vos données restent sur votre téléphone** : pas de compte, pas de publicité, pas de cookie. Seule une mesure d'audience anonyme (GoatCounter) compte les écrans ouverts, les boutons touchés, la version et l'ancienneté d'usage (en tranches larges), sans prénom ni commune. Les prénoms ne quittent le téléphone que dans le lien que vous envoyez vous-même à l'autre parent.
 - **Mises à jour** : l'app se met à jour toute seule (un bandeau « Nouvelle version prête » peut apparaître). Le widget iPhone aussi. Sur Android, l'app propose elle-même de télécharger sa nouvelle version quand il y en a une.
 - **Version de test** : la vigilance Météo-France et les épisodes de pollution ne sont pas encore intégrés.
