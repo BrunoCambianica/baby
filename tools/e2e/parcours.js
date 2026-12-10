@@ -1301,6 +1301,17 @@ await test('Achats : quantités conseillées, garde-robe comptée par taille, ry
   assert(!(await page.isVisible('.buy h3:has-text("Bodies")')), 'bodies proposés sans rien de noté');
   const sleepbag = page.locator('.buy', { hasText: 'Gigoteuse d\'hiver' });
   assert((await sleepbag.textContent()).includes('Il en manque 2'), await sleepbag.textContent());
+  // Comment la choisir : ce qu'il faut lire sur l'étiquette, ce dont il n'a pas besoin, et des modèles cités sans
+  // partenariat, qui s'ouvrent chez leur fabricant.
+  await sleepbag.locator('summary:has-text("Comment la choisir")').click();
+  const choose = await sleepbag.locator('.choose').textContent();
+  assert(/2, 2,5 ou 3,5 TOG, selon sa chambre/.test(choose) && choose.includes('Taille 6-18 mois') && choose.includes('NF EN 16781'), choose);
+  assert(/Pas besoin[^]*tour de lit[^]*Plus de 2 pour cette saison[^]*La taille 18-36 mois avant/.test(choose), choose);
+  const models = await sleepbag.locator('.model').evaluateAll((as) => as.map((a) => [a.textContent.replace(/\s+/g, ' ').trim(), a.href, a.target, a.rel]));
+  assert(models.length >= 2 && models.every(([, href, target, rel]) => href.startsWith('https://') && target === '_blank' && rel === 'noopener'), JSON.stringify(models));
+  assert(models.some(([text]) => text.includes('Les Petites Billes')) && models.some(([text]) => text.includes('Bemini')), JSON.stringify(models));
+  assert(choose.includes('Sans partenariat : Superbébé ne touche rien') && choose.includes("l'étiquette fait foi"), choose);
+  await shot(page, 'l7-achats-choisir');
   // Une 2 TOG achetée, notée depuis la suggestion : elle compte pour l'hiver, il en manque une.
   await page.click('.buy:has-text("Gigoteuse d\'hiver") button:text-is("2 TOG")');
   assert((await page.locator('.buy', { hasText: 'Gigoteuse d\'hiver' }).textContent()).includes('Il en manque 1'), 'gigoteuse 2 TOG non comptée');

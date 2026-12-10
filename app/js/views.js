@@ -9,7 +9,7 @@ import { CATEGORY_DRAWINGS, drawingSvg, ITEM_DRAWINGS } from '../../engine/drawi
 import { garment, skyArt } from './illus.js';
 import { hoursText, tripRow } from './partir.js';
 
-export const VERSION = '0.32.4';
+export const VERSION = '0.32.5';
 // Durées de sortie proposées, en heures : 30 minutes (les courses, l'école), puis 1 à 4 h (une sortie de 4 h peut avoir
 // un changement en route).
 export const OUTING_HOURS = [0.5, 1, 2, 3, 4];
@@ -1063,6 +1063,59 @@ function counter(label, cat, size, n) {
 // Une taille de la garde-robe par rapport à la sienne : la suivante « bientôt », une plus petite « trop petit ».
 const sizeTag = (system, sz, now) => (sz === now ? '' : ` <span class="tag">${system.indexOf(sz) < system.indexOf(now) ? 'trop petit' : 'bientôt'}</span>`);
 
+// « Comment la choisir », replié sous une gigoteuse à prévoir : ce qu'il faut lire sur l'étiquette, ce dont il n'a pas
+// besoin, puis des modèles qui remplissent ces critères d'après la page de leur fabricant (rules/v0/modeles.json), cités
+// sans partenariat. Rien n'est montré sans achat à prévoir ; un modèle vérifié depuis trop longtemps n'est plus cité.
+const daysSince = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+const togList = (togs) => togs.reduce((s, t, i) => (i === 0 ? t : `${s}${i === togs.length - 1 ? ' ou ' : ', '}${t}`), '');
+const monthYear = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+function chooseSleepbag(state, ctx, x) {
+  const M = state.bundle.messages;
+  const P = state.bundle.rules.purchases;
+  const cat = P.categories.find((c) => c.id === x.category);
+  const system = P.size_systems[cat.size_system];
+  const at = system.findIndex((sz) => sz.code === x.size);
+  const size = system[at];
+  const from = at > 0 ? system[at - 1].max_age_m : 0;
+  const n = ctx.result.night;
+  // Le TOG de sa chambre, s'il est noté et que la gigoteuse sert bientôt ; sinon ceux de la saison.
+  const soon = x.needed_from <= addDays(ctx.date, 21);
+  const roomTog = soon && !n.room_assumed && cat.togs.includes(n.tog) ? n.tog : null;
+  const tog = roomTog ? `${roomTog} TOG pour sa chambre à ${decimal(n.room_temp_c)} °C` : `${togList(cat.togs)} TOG, selon sa chambre`;
+  const next = system[at + 1];
+  const nextOn = next && addDays(state.profile.birth, Math.ceil(size.max_age_m * 30.4375));
+  const noNeed = [
+    M.messages['relay.sleep.basics'].list.at(-1),
+    `Plus de ${x.quantity} pour cette saison${x.quantity === 2 ? ' : une portée, une au lavage' : ''}`,
+    ...(next ? [`La taille ${next.label} avant ${monthYear(nextOn)}`] : []),
+  ];
+  const book = state.bundle.modeles;
+  const wanted = roomTog ? [roomTog] : cat.togs;
+  const models = (book?.sleepbags ?? []).filter((m) => daysSince(m.verified, ctx.date) <= book.max_age_days
+    && m.togs.some((t) => wanted.includes(t)) && m.ages_m[0] <= from && m.ages_m[1] >= size.max_age_m);
+  const checked = models.map((m) => m.verified).sort()[0];
+  const sources = [...new Set([...['relay.sleep.size_adapted', 'fabricant.sleepbag.norm', 'relay.sleep.basics'].flatMap((id) => M.messages[id]?.sources ?? []), 'fabricants-tog'])];
+  const key = `choisir-${x.key}`;
+  return `<details class="fold sub-fold choose" data-details="${esc(key)}"${state.open.has(key) ? ' open' : ''}>
+      <summary>${icon('info', { size: 18 })}Comment la choisir${chev()}</summary>
+      <div class="choose-body">
+        <ul class="facts">
+          <li>${icon('check', { size: 18 })}<span>${esc(tog)}</span></li>
+          <li>${icon('check', { size: 18 })}<span>Taille ${esc(size.label)}, selon sa stature et le guide du fabricant</span></li>
+          <li>${icon('check', { size: 18 })}<span>Norme NF EN 16781 sur l'étiquette ou la fiche</span></li>
+        </ul>
+        <div class="bag no-need"><p class="bag-title">Pas besoin</p><ul>${noNeed.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>
+        ${models.length ? `<p class="choose-label">Des modèles qui remplissent ces critères</p>
+        <ul class="models">${models.map((m) => `<li><a class="model" href="${esc(m.url)}" target="_blank" rel="noopener">
+          <span class="model-text"><span class="model-name">${esc(m.brand)} · ${esc(m.name)}</span>
+          <span class="model-hint">TOG ${esc(togList(m.togs))}${m.tog_note ? ` ${esc(m.tog_note)}` : ''} · ${esc(m.sizes).replace(/\d+-\d+/g, '<span class="nowrap">$&</span>')}</span></span>${chev()}</a></li>`).join('')}</ul>` : ''}
+        <p class="hint">D'occasion aussi : mêmes critères, étiquette lisible.</p>
+        <p class="source">${models.length ? `Sans partenariat : Superbébé ne touche rien sur ces liens. Choisis sur la page du fabricant (TOG, tailles, norme), sans gigoteuse rappelée, le ${esc(dayShort(checked))} ${checked.slice(0, 4)}. ` : ''}Superbébé ne teste pas les produits : l'étiquette fait foi · Sources : ${sourceLinks(state, sources)}</p>
+      </div>
+    </details>`;
+}
+
 // Achats à prévoir, avec leur quantité conseillée (suggestion pratique) : de quoi tenir entre deux lessives plus une
 // pièce de rechange pour les vêtements de tous les jours, deux gigoteuses (une portée, une au lavage), une combinaison.
 // La garde-robe note combien il en a par taille ; le rythme de lessive, commun au foyer, se règle en tête.
@@ -1093,6 +1146,7 @@ function prevoirContent(state, ctx) {
     : `<button class="btn small tint" data-action="count" data-cat="${x.category}" data-size="${x.size}" data-value="1">${icon('check', { size: 18 })}Je l'ai déjà</button>`}
         <button class="btn small soft" data-action="hide" data-key="${esc(x.key)}">Masquer</button>
       </div>
+      ${bagCat(x.category) ? chooseSleepbag(state, ctx, x) : ''}
     </article>`;
   }).join('');
   // Les catégories de son âge (et des semaines qui viennent), en deux groupes : tous les jours, puis selon la saison.
@@ -1591,6 +1645,8 @@ export function viewAbout(state) {
   const status = { lu: 'vérifiée', lu_via_recherche: 'à relire', a_verifier: 'à vérifier' };
   const sources = state.bundle.sources.sources.map((s) =>
     `<div class="row column"><span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.publisher)}</a>` : esc(s.publisher)}</span><span class="hint">${esc(s.title)} · ${status[s.verification] ?? ''}</span></div>`).join('');
+  const models = (state.bundle.modeles?.sleepbags ?? []).map((m) =>
+    `<div class="row column"><span><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.brand)} · ${esc(m.name)}</a></span><span class="hint">${esc(m.maker)} · vérifié le ${esc(dayShort(m.verified))} ${m.verified.slice(0, 4)}</span></div>`).join('');
   return `<header class="page-head"><a class="back" href="#reglages">${icon('chevronLeft')}Réglages</a><h1>Charte et sources</h1></header>
   <div class="page">
     <section class="group"><h2 class="group-title">Pas d'avis médical</h2>
@@ -1600,6 +1656,7 @@ export function viewAbout(state) {
         <li>Les indications TOG viennent des fabricants : l'étiquette de la gigoteuse fait foi.</li>
         <li>Tenues au choix : seulement celles publiées par un fabricant. La nuit, une gigoteuse plus légère va toujours avec une couche de plus dessous, une plus chaude avec une de moins.</li>
         <li>Jamais proposés : tour de lit, couverture, cale-bébé, crème solaire avant 1 an.</li>
+        <li>Gigoteuses à prévoir : les modèles cités sous « Comment la choisir » le sont sans partenariat, Superbébé ne touche rien. Ils sont choisis sur la page de leur fabricant : TOG et tailles indiqués, norme EN 16781 affirmée par le fabricant, établi dans l'Union européenne, aucune gigoteuse de la marque sur RappelConso. Page relue au moins tous les 4 mois. Superbébé ne teste pas les produits.</li>
         <li>Fièvre, maladie, symptômes : demandez conseil à un professionnel de santé. Urgence : 15 ou 112.</li>
       </ul></div></div>
     </section>
@@ -1626,6 +1683,7 @@ export function viewAbout(state) {
       </ul></div></div>
     </section>` : ''}
     <section class="group"><h2 class="group-title">Sources</h2><div class="group-body">${sources}</div></section>
+    ${models ? `<section class="group"><h2 class="group-title">Modèles cités, sans partenariat</h2><div class="group-body">${models}</div></section>` : ''}
     <section class="group"><h2 class="group-title">Crédits</h2>
       <div class="group-body"><div class="row column prose"><p>Météo : Open-Meteo (CC BY 4.0), modèles de Météo-France et du CEPMMT. Qualité de l'air : Open-Meteo, prévisions du service Copernicus de surveillance de l'atmosphère (CAMS), indice européen ; les repères pollution s'affichent quand un polluant est prévu au-dessus de son seuil d'information (Code de l'environnement), ce qui n'est pas un épisode déclaré par la préfecture. Communes : geo.api.gouv.fr. Icônes : Tabler Icons (licence MIT).</p></div></div>
     </section>

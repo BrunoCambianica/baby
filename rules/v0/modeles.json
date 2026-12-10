@@ -1,0 +1,70 @@
+{
+  "version": "0.1.0",
+  "checked": "2026-12-10",
+  "max_age_days": 120,
+  "policy": "Modèles cités sans partenariat ni commission : Superbébé ne touche rien sur ces liens. Retenus d'après la page de leur fabricant, lue le jour de vérification : TOG et tailles indiqués ; conformité à la norme EN 16781 affirmée par le fabricant (une information du fabricant, pas une vérification de Superbébé) ; fabricant identifié, établi dans l'Union européenne, pages en français ; aucune gigoteuse de la marque dans RappelConso (données ouvertes rappelconso-v2-gtin-espaces, recherche par marque). Superbébé ne teste pas les produits : l'étiquette fait foi. Un modèle vérifié il y a plus de max_age_days jours n'est plus montré : relire sa page, puis changer sa date. L'app ne montre que les TOG de sa liste (rules.purchases.sleepbags.togs) et seulement sous une gigoteuse à prévoir.",
+  "excluded": [
+    { "brand": "Trois Kilos Sept", "checked": "2026-12-10", "reason": "Une gigoteuse rappelée le 16/09/2021 pour la taille de son encolure (« gigoteuse rêve d'étoiles », https://rappel.conso.gouv.fr/fiche-rappel/3502/interne). La marque affirme la norme NF EN 16781:2018 pour toutes ses turbulettes." },
+    { "brand": "Kadolis", "checked": "2026-12-10", "reason": "Une seule gigoteuse (L'Envolée, TOG 2,5, 0-6, 6-18 et 18-36 mois, fabriquée au Portugal) : sa page et la page de la collection ne citent pas la norme EN 16781." },
+    { "brand": "Vertbaudet", "checked": "2026-12-10", "reason": "Le site refuse la lecture automatique (HTTP 403) : pages non vérifiables." },
+    { "brand": "Petit Béguin", "checked": "2026-12-10", "reason": "Une gigoteuse rappelée le 08/10/2026 (pressions qui percent le tissu, https://rappel.conso.gouv.fr/fiche-rappel/23725/interne) et une turbulette le 18/12/2023 (https://rappel.conso.gouv.fr/fiche-rappel/13260/interne)." }
+  ],
+  "sleepbags": [
+    {
+      "id": "petites-billes-4-saisons",
+      "brand": "Les Petites Billes",
+      "name": "Gigoteuse 4 saisons",
+      "detail": "jersey de coton, deux doublures amovibles",
+      "togs": ["1", "2", "3"],
+      "tog_note": "selon ses doublures",
+      "ages_m": [0, 36],
+      "sizes": "0-6, 6-18 et 18-36 mois",
+      "url": "https://www.lespetitesbilles.com/gigoteuses/",
+      "maker": "Les Petites Billes, SARL, 41 rue des métissages, 59200 Tourcoing, France (RCS 842 329 245)",
+      "made_in": "Portugal",
+      "norm": "« La gigoteuse est conforme à la norme EN 16781:2024. Tous ses composants sont également certifiés OEKO-TEX STANDARD 100. »",
+      "norm_url": "https://www.lespetitesbilles.com/produit/gigoteuse-4-saisons-verte/",
+      "recalls": "Aucune gigoteuse de la marque dans RappelConso (recherche du 10/12/2026).",
+      "verified": "2026-12-10",
+      "verification": "lu",
+      "notes": "Page produit lue le 10/12/2026 : « Sans doublure, elle est en TOG 1. Avec une doublure, elle passe en TOG 2. Avec les deux doublures, elle atteint le TOG 3 » ; tailles 0-6, 6-18 et 18-36 mois ; « Une confection raisonnée au Portugal ». Les Petites Billes est aussi l'une des sources du tableau TOG (petites-billes-tog). Le TOG 3 n'est pas dans la liste de l'app : seuls 1 et 2 servent à la sélection."
+    },
+    {
+      "id": "petites-billes-4-saisons-legere",
+      "brand": "Les Petites Billes",
+      "name": "Gigoteuse 4 saisons légère",
+      "detail": "voile de coton, deux doublures amovibles",
+      "togs": ["0,5", "1,5", "2,5"],
+      "tog_note": "selon ses doublures",
+      "ages_m": [0, 36],
+      "sizes": "0-6, 6-18 et 18-36 mois",
+      "url": "https://www.lespetitesbilles.com/produit/gigoteuse-bleue-4-saisons-legere/",
+      "maker": "Les Petites Billes, SARL, 41 rue des métissages, 59200 Tourcoing, France (RCS 842 329 245)",
+      "made_in": "Portugal",
+      "norm": "« La gigoteuse est conforme à la norme EN 16781:2024. »",
+      "norm_url": "https://www.lespetitesbilles.com/produit/gigoteuse-bleue-4-saisons-legere/",
+      "recalls": "Aucune gigoteuse de la marque dans RappelConso (recherche du 10/12/2026).",
+      "verified": "2026-12-10",
+      "verification": "lu",
+      "notes": "Page produit lue le 10/12/2026 : « La version Légère est confectionnée en voile 100 % coton […] trois niveaux de chaleur : TOG 0,5 sans doublure, TOG 1,5 avec une doublure et TOG 2,5 avec les deux doublures » ; tailles 0-6, 6-18 et 18-36 mois. Le TOG 1,5 n'est pas dans la liste de l'app : seuls 0,5 et 2,5 servent à la sélection."
+    },
+    {
+      "id": "bemini-magic-bag",
+      "brand": "Bemini",
+      "name": "Magic Bag",
+      "detail": "une gigoteuse par TOG",
+      "togs": ["0,5", "1,5", "2,5", "3"],
+      "ages_m": [0, 36],
+      "sizes": "0-1, 1-4, 4-12, 12-24 et 24-36 mois",
+      "url": "https://www.bemini.be/fr/Produits/Gigoteuse+-+MAGIC+BAG/",
+      "maker": "ID PLUS SA (Bemini), Chaussée Bara 341 boîte 5, 1410 Waterloo, Belgique (TVA BE0459.643.903)",
+      "made_in": null,
+      "norm": "« Testés et controlés, tous les modèles de Magic Bag répondent aux exigences de sécurité imposées par la norme EN 16781. »",
+      "norm_url": "https://www.bemini.be/fr/pages/quelles+normes+de+securite+pour+une+gigoteuse+bebe,459.html",
+      "recalls": "Aucune gigoteuse de la marque (Bemini, Baby Boum) dans RappelConso (recherche du 10/12/2026).",
+      "verified": "2026-12-10",
+      "verification": "lu",
+      "notes": "Pages lues le 10/12/2026 : listes Magic Bag 1-4, 4-12, 12-24 et 24-36 mois en TOG 0,5, 1,5, 2,5 et 3 ; 0-1 mois aussi en TOG 1. Tailles selon la stature (page des normes : 45-55, 50-70, 60-80, 75-100 et 95-115 cm). Pays de fabrication non indiqué. Seuls 0,5 et 2,5 servent à la sélection."
+    }
+  ]
+}

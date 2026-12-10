@@ -21,10 +21,12 @@ async function getJSON(url, timeoutMs = 12000) {
 }
 
 export async function loadBundle() {
-  const [rules, messages, sources] = await Promise.all(
-    ['rules', 'messages.fr', 'sources'].map((name) => getJSON(`../rules/v0/${name}.json`)),
-  );
-  return { rules, messages, sources };
+  // Les modèles cités sous les achats ne servent qu'à l'app (pas aux widgets) : sans eux, les achats restent complets.
+  const [rules, messages, sources, modeles] = await Promise.all([
+    ...['rules', 'messages.fr', 'sources'].map((name) => getJSON(`../rules/v0/${name}.json`)),
+    getJSON('../rules/v0/modeles.json').catch(() => null),
+  ]);
+  return { rules, messages, sources, modeles };
 }
 
 const toCommune = (c) => ({

@@ -33,6 +33,7 @@ Chaque conseil est rattaché à sa source : repère officiel (Santé publique Fr
 - Le moteur (`engine/`) et les dessins des vêtements (`engine/drawings.js`) sont partagés avec les widgets : l'interface de l'app ne les modifie pas.
 - Vocabulaire : « sortie idéale », « ressenti », « dans le sac », « tenue de la maison », « gigoteuse », « TOG ». Jamais d'avis médical : des repères, avec leur source.
 - Trois sections : Journée (la sortie, et la tenue à la maison), Nuit, Achats. Les réglages sont une page à part, comme « Partir » (0.32) : une sortie loin de chez soi ou une nuit ailleurs, et la liste de ce qu'on emporte, ouverte depuis Journée et depuis Nuit.
+- Achats, sous une gigoteuse à prévoir (0.32.5) : « Comment la choisir », replié. Les critères de l'étiquette, ce dont il n'a pas besoin, puis des modèles cités sans partenariat (Superbébé ne touche rien), choisis sur la page de leur fabricant et relus au moins tous les 4 mois (`rules/v0/modeles.json`). Jamais d'offre sans achat calculé par les règles, ni de prix, ni de lien d'affiliation.
 - Polices et images hébergées avec l'app (pas de requête à un tiers pour l'affichage).
 - Non décidé : des illustrations fournies par Bruno (les vêtements sont aujourd'hui dessinés en SVG par l'app).
 
