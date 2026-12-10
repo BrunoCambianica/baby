@@ -149,6 +149,45 @@
       "text": "Par grand froid, Santé.fr conseille le landau ou la poussette plutôt que le porte-bébé, qui « peut comprimer les membres inférieurs ».",
       "short": "Grand froid : poussette plutôt que porte-bébé"
     },
+    "relay.cold.signs": {
+      "kind": "officiel",
+      "verbatim": false,
+      "sources": [
+        "spf-temperatures-extremes",
+        "quebec-hypothermie"
+      ],
+      "text": "Les nouveau-nés « ne peuvent pas signaler qu'ils ont froid ». Les engelures touchent les extrémités (« doigts, orteils, nez, oreilles ») : « Au départ, elles sont rouges et douloureuses puis elles deviennent grises et indolores » (Santé publique France). L'hypothermie commence par des « frissons » et des « extrémités froides » (gouvernement du Québec).",
+      "short": "Grand froid : les signes qu'il a trop froid"
+    },
+    "relay.cold.first_aid": {
+      "kind": "officiel",
+      "verbatim": false,
+      "sources": [
+        "quebec-engelures",
+        "service-public-urgences"
+      ],
+      "text": "S'il a trop froid ou une engelure : mettez-le « à l'abri du froid », enlevez les vêtements « humides ou mouillés » et appliquez « de l'eau tiède sur la zone touchée », sans frotter (gouvernement du Québec, faute de source française trouvée). En cas de doute, appelez votre médecin ; en cas d'urgence, le 15 ou le 112.",
+      "short": "Engelure : à l'abri, eau tiède, sans frotter"
+    },
+    "relay.cold.home_heating": {
+      "kind": "officiel",
+      "verbatim": false,
+      "sources": [
+        "spf-temperatures-extremes",
+        "ars-na-monoxyde-2026"
+      ],
+      "text": "Quand il fait froid, on chauffe plus et on aère moins : cela « augmente le risque d'intoxication au monoxyde de carbone » (Santé publique France). « Ne jamais faire fonctionner les chauffages d'appoint en continu » et « aérez au moins 10 minutes votre logement tous les jours, même quand il fait froid » (ARS Nouvelle-Aquitaine).",
+      "short": "Monoxyde de carbone : chauffage d'appoint jamais en continu, aérer 10 min par jour"
+    },
+    "relay.recalls": {
+      "kind": "officiel",
+      "verbatim": false,
+      "sources": [
+        "rappelconso-puericulture"
+      ],
+      "text": "Gigoteuses, poussettes, sièges auto, porte-bébés : les produits rappelés pour un danger sont publiés sur RappelConso, le site public des rappels de produits. Si le vôtre y figure, suivez la conduite à tenir de sa fiche.",
+      "short": "Produit rappelé ? Vérifiez sur RappelConso"
+    },
     "relay.sun.under_1y": {
       "kind": "officiel",
       "verbatim": true,

@@ -9,7 +9,7 @@ import { CATEGORY_DRAWINGS, drawingSvg, ITEM_DRAWINGS } from '../../engine/drawi
 import { garment, skyArt } from './illus.js';
 import { hoursText, tripRow } from './partir.js';
 
-export const VERSION = '0.32.3';
+export const VERSION = '0.32.4';
 // Durées de sortie proposées, en heures : 30 minutes (les courses, l'école), puis 1 à 4 h (une sortie de 4 h peut avoir
 // un changement en route).
 export const OUTING_HOURS = [0.5, 1, 2, 3, 4];
@@ -562,7 +562,9 @@ function homeDayCard(state, ctx) {
     })))
     : '';
   const hot = i.relays.filter((id) => R.indoor.when_hot.includes(id));
-  const facts = i.relays.filter((id) => !hot.includes(id) && id !== 'relay.indoor.temperature' && id !== R.journee.check);
+  // Un jour froid, le chauffage d'appoint et l'aération (monoxyde de carbone) restent visibles, comme les repères de la chaleur.
+  const cold = i.relays.filter((id) => (R.indoor.when_cold ?? []).includes(id));
+  const facts = i.relays.filter((id) => !hot.includes(id) && !cold.includes(id) && id !== 'relay.indoor.temperature' && id !== R.journee.check);
   const sources = [...new Set(i.relays.flatMap((id) => M.messages[id]?.sources ?? []))];
   const room = roomParts(state, ctx, 'jour');
   return `<details class="card fold home-fold" id="maison" data-details="maison"${state.open.has('maison') ? ' open' : ''}>
@@ -575,6 +577,7 @@ function homeDayCard(state, ctx) {
         ${wear}
         ${swapNote(state, i)}
         ${hot.length ? `<ul class="tips">${hot.map((id) => `<li>${icon('sun', { size: 20 })}<span>${esc(render(M, id, 'short'))}</span></li>`).join('')}</ul>` : ''}
+        ${cold.length ? `<ul class="tips">${cold.map((id) => `<li>${icon('home', { size: 20 })}<span>${esc(render(M, id, 'short'))}</span></li>`).join('')}</ul>` : ''}
         ${choice}
         ${facts.length ? `<details class="fold sub-fold" data-details="reperes-maison"${state.open.has('reperes-maison') ? ' open' : ''}>
           <summary>${icon('shield', { size: 18 })}Repères à la maison${chev()}</summary>
@@ -1148,6 +1151,7 @@ function prevoirContent(state, ctx) {
       <summary>${icon('hanger', { size: 20 })}Ma garde-robe <span class="tag">${owned}</span>${chev()}</summary>
       ${washPick}
       ${cats}
+      <p class="tip recalls">${icon('shield', { size: 18 })}<span>${esc(render(M, 'relay.recalls', 'text'))} <span class="source">Source : ${sourceLinks(state, M.messages['relay.recalls'].sources)}</span></span></p>
     </details>
     <p class="hint page-note">Sur 6 semaines : prévisions, puis moyennes des 3 dernières années. Tailles indicatives.</p>
     ${foot()}`;

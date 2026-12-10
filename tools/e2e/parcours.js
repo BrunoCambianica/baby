@@ -1272,6 +1272,27 @@ await test('Tenues au choix : sans pyjama par défaut la journée (maison et sor
   assert(!(await page.isVisible('text=Sans pyjama')), 'choix du pyjama proposé à 2 ans et demi');
 });
 
+// Grand froid : la météo de Lyon refroidie de 15 °C (ressenti de −5 ou moins toute la matinée).
+const coldForecast = { ...forecast, hourly: { ...forecast.hourly,
+  temperature_2m: forecast.hourly.temperature_2m.map((t) => t - 15),
+  apparent_temperature: forecast.hourly.apparent_temperature.map((t) => t - 15) } };
+await test('Grand froid : les signes du trop froid et les gestes, le chauffage d\'appoint à la maison, RappelConso dans la garde-robe', async (use) => {
+  const page = use(await phone({ at: '2026-10-21T08:00:00+02:00', meteo: coldForecast, init: `if (!localStorage.getItem('sb.profil')) { ${seed(household([LEO]))} }` }));
+  await page.goto(APP);
+  await page.waitForSelector('.card.official');
+  await page.click('.card.official > summary');
+  const official = await page.textContent('.card.official');
+  for (const part of ['Grand froid : éviter de sortir', 'ne peuvent pas signaler qu\'ils ont froid', 'grises et indolores', 'de l\'eau tiède sur la zone touchée', '15 ou le 112']) assert(official.includes(part), `repères : manque « ${part} »`);
+  await maison(page);
+  assert((await page.textContent('.home-fold .tips')).includes('chauffage d\'appoint jamais en continu'), 'maison : chauffage d\'appoint');
+  await shot(page, 'grand-froid-journee');
+  await page.click('.tabbar [data-value="prevoir"]');
+  await page.click('.wardrobe > summary');
+  const recalls = page.locator('.wardrobe .recalls a');
+  assert(await recalls.getAttribute('href') === 'https://rappel.conso.gouv.fr/categorie/110', 'lien RappelConso');
+  await shot(page, 'grand-froid-garde-robe');
+});
+
 await test('Achats : quantités conseillées, garde-robe comptée par taille, rythme de lessive', async (use) => {
   const page = use(await phone({ at: '2026-10-21T10:00:00+02:00', init: `if (!localStorage.getItem('sb.profil')) { ${seed(household([LEO]))} }` }));
   await page.goto(APP);

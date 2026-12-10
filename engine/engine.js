@@ -399,7 +399,8 @@ function dayRelays(input, R, age, plan, outfit, params) {
   }
   const coldVigilance = active.some((v) => v.phenomenon === 'grand-froid');
   const extremeCold = plan.daySlots.some((sl) => sl.feels_c <= R.outing.slot_exclusions.feels_c_at_most);
-  if (coldVigilance || extremeCold) relays.push('relay.cold.avoid_outings');
+  // Grand froid : éviter de sortir, et s'il faut sortir, les signes du trop froid et les gestes (Santé publique France, Québec).
+  if (coldVigilance || extremeCold) relays.push('relay.cold.avoid_outings', 'relay.cold.signs', 'relay.cold.first_aid');
   if (outfit && (coldVigilance || rt.cold_layers_bands.includes(outfit.base_band))) relays.push('relay.cold.layers');
   if (outfit && mode === 'porte_bebe' && (coldVigilance || outfit.feels_c <= rt.carrier_cold_feels_c_at_most)) {
     relays.push('relay.cold.stroller_rather_than_carrier');
@@ -734,7 +735,8 @@ export function journeeAt(journee, hhmm) {
 
 // À la maison, en journée : la tenue selon la température de la pièce où il passe la journée, relevée à part
 // de la chambre (day_room_temp_c) ; sans relevé, pour le milieu de la plage de 20 à 22 °C (Mieux vivre, Québec), en le disant.
-function planIndoor(input, R, age) {
+// `cold` : un jour froid dehors (le repère des couches superposées) ; on chauffe plus, d'où le repère du chauffage d'appoint.
+function planIndoor(input, R, age, cold = false) {
   const I = R.indoor;
   const room = input.profile.day_room_temp_c ?? null;
   const bin = indoorBin(R, age, room ?? (I.comfort_range_c.min + I.comfort_range_c.max) / 2);
@@ -751,7 +753,7 @@ function planIndoor(input, R, age) {
     wear: [...current.wear],
     day_style: current.id,
     styles,
-    relays: sortByPriority([...(hot ? I.when_hot : []), ...I.always], R.relay_priority),
+    relays: sortByPriority([...(hot ? I.when_hot : []), ...(cold ? I.when_cold ?? [] : []), ...I.always], R.relay_priority),
   };
 }
 
@@ -1255,6 +1257,7 @@ export function evaluate(input, bundle) {
     const id = a.source === 'prevision' ? `air.intro.prevision.${a.pollutant}` : a.pollutant === 'ozone' ? 'air.intro.episode.ozone' : 'air.intro.episode';
     params.air_intro = render(bundle.messages, bundle.messages.messages[id] ? id : 'air.intro.episode', 'text', a);
   }
+  const relays = dayRelays(input, R, age, plan, outfit, params);
   const result = {
     date: input.date,
     now: input.now ?? null,
@@ -1279,10 +1282,10 @@ export function evaluate(input, bundle) {
     },
     air: plan.air,
     outfit,
-    relays: dayRelays(input, R, age, plan, outfit, params),
+    relays,
     params,
     journee: planJournee(input, R, age, plan),
-    indoor: planIndoor(input, R, age),
+    indoor: planIndoor(input, R, age, relays.includes('relay.cold.layers')),
     night: planNight(input, R, plan.heat, age),
     purchases: planPurchases(input, R),
   };
@@ -1369,6 +1372,7 @@ export function lint(bundle) {
     R.journee.check,
     ...R.indoor.always,
     ...R.indoor.when_hot,
+    ...(R.indoor.when_cold ?? []),
     ...R.journee.widget_urgent_relays,
     ...R.relay_priority,
     ...R.night.always,

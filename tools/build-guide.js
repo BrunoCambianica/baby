@@ -182,6 +182,9 @@ function relayWhen(ctx, id) {
   const map = {
     'relay.cold.layers': `Sous ${deg(below(rt.cold_layers_bands))} ressentis`,
     'relay.cold.avoid_outings': `À ${deg(R.outing.slot_exclusions.feels_c_at_most)} ressentis ou moins, ou en vigilance grand froid`,
+    'relay.cold.signs': `À ${deg(R.outing.slot_exclusions.feels_c_at_most)} ressentis ou moins, ou en vigilance grand froid`,
+    'relay.cold.first_aid': `À ${deg(R.outing.slot_exclusions.feels_c_at_most)} ressentis ou moins, ou en vigilance grand froid`,
+    'relay.cold.home_heating': `À la maison, quand il fait moins de ${deg(below(rt.cold_layers_bands))} ressentis dehors`,
     'relay.cold.stroller_rather_than_carrier': `En porte-bébé, à ${deg(rt.carrier_cold_feels_c_at_most)} ressentis ou moins`,
     'relay.car.coat': `En voiture, sous ${deg(below(rt.car_coat_bands))} ressentis`,
     'relay.sun.under_1y': 'Avant 1 an',
@@ -639,6 +642,7 @@ function maisonPage(ctx) {
     { id: 'relay.check_neck', when: 'Toujours' },
     { id: 'relay.heat.shutters', when: `Pièce à ${deg(I.heat_room_c_at_least)} ou plus` },
     { id: 'relay.heat.protect', when: `Pièce à ${deg(I.heat_room_c_at_least)} ou plus` },
+    'relay.cold.home_heating',
   ])}
     </section>
     ${cta(ctx, path, 'Notez la température chez vous')}`;
@@ -844,12 +848,18 @@ function voiturePage(ctx) {
 function checkPage(ctx) {
   const path = 'guide/trop-chaud-trop-froid/';
   const ids = ['relay.check_neck', 'relay.sleep.check_temp', 'relay.sleep.few_layers', 'relay.indoor.no_overwrap', 'relay.indoor.dress_like_you', 'relay.indoor.hat_off'];
+  const coldIds = ['relay.cold.signs', 'relay.cold.first_aid'];
   const body = `
-    <p class="lead"><strong>Touchez sa nuque, pas ses mains.</strong> Nuque moite : une couche de moins. Des mains ou des pieds frais, c'est normal.</p>
+    <p class="lead"><strong>Touchez sa nuque, pas ses mains.</strong> Nuque moite : une couche de moins. Des mains ou des pieds frais, c'est normal. Par grand froid, un nouveau-né ne peut pas dire qu'il a froid : regardez ses doigts, ses orteils, son nez et ses oreilles.</p>
     <section>
       <h2>Les repères officiels</h2>
       ${relays(ctx, ids.map((id) => ({ id, when: null })))}
       <p><a href="../une-couche-de-plus/">Faut-il l'habiller avec une couche de plus que soi ?</a></p>
+    </section>
+    <section>
+      <h2>S'il a trop froid</h2>
+      ${relays(ctx, coldIds.map((id) => ({ id, when: null })))}
+      <p><a href="../hiver/">Comment habiller bébé en hiver</a></p>
     </section>
     <section>
       <h2>Ce que Superbébé ne fait pas</h2>
@@ -861,9 +871,9 @@ function checkPage(ctx) {
     path,
     title: 'Comment savoir si bébé a trop chaud ou trop froid | Superbébé',
     h1: 'Bébé a-t-il trop chaud ou trop froid ?',
-    description: 'Touchez sa nuque : vous ne devez pas sentir de sueur sous vos doigts (Assurance Maladie). Des mains ou des pieds frais, c\'est normal (NHS). Les repères officiels pour ne pas trop le couvrir.',
+    description: 'Touchez sa nuque : vous ne devez pas sentir de sueur sous vos doigts (Assurance Maladie). Des mains ou des pieds frais, c\'est normal (NHS). Par grand froid, les signes des engelures et les gestes à faire.',
     crumbs: [HOME, crumb('Trop chaud, trop froid ?', path)],
-    citations: citations(ctx, ids),
+    citations: citations(ctx, [...ids, ...coldIds]),
     body,
   };
 }
@@ -1038,12 +1048,12 @@ function hiverPage(ctx) {
       <h2>Dehors, quand il fait froid</h2>
       <p>La tenue suit la température ressentie, qui tient compte du vent.</p>
       ${ageTable('Ressenti', outdoorAgeRows(ctx, path, cold))}
-      ${relays(ctx, ['relay.cold.layers', 'relay.cold.avoid_outings', { id: 'relay.check_neck', when: 'Toujours' }, { id: 'relay.indoor.hat_off', when: 'En rentrant' }, 'relay.cold.stroller_rather_than_carrier', 'relay.car.coat'])}
+      ${relays(ctx, ['relay.cold.layers', 'relay.cold.avoid_outings', 'relay.cold.signs', 'relay.cold.first_aid', { id: 'relay.check_neck', when: 'Toujours' }, { id: 'relay.indoor.hat_off', when: 'En rentrant' }, 'relay.cold.stroller_rather_than_carrier', 'relay.car.coat'])}
     </section>
     <section>
       <h2>À la maison, dans une pièce fraîche</h2>
       ${ageTable('Pièce', indoorAgeRows(ctx, rooms))}
-      ${relays(ctx, [{ id: 'relay.indoor.temperature', when: null }, { id: 'relay.indoor.dress_like_you', when: null }])}
+      ${relays(ctx, [{ id: 'relay.indoor.temperature', when: null }, { id: 'relay.indoor.dress_like_you', when: null }, { id: 'relay.cold.home_heating', when: 'Quand on chauffe davantage' }])}
     </section>
     <section>
       <h2>La nuit</h2>
@@ -1057,7 +1067,7 @@ function hiverPage(ctx) {
     h1: 'Comment habiller bébé en hiver',
     description: `Habiller bébé en hiver : la tenue pour chaque température ressentie sous ${deg(cold[0].hi + 1)}, à la maison et la nuit, avant et après 2 ans. Couches superposées, tête, mains et pieds couverts : les repères officiels du froid.`,
     crumbs: [HOME, crumb('En hiver', path)],
-    citations: citations(ctx, ['relay.cold.layers', 'relay.cold.avoid_outings', 'relay.indoor.hat_off', 'relay.car.coat', 'relay.sleep.room_range']),
+    citations: citations(ctx, ['relay.cold.layers', 'relay.cold.avoid_outings', 'relay.cold.signs', 'relay.indoor.hat_off', 'relay.car.coat', 'relay.cold.home_heating', 'relay.sleep.room_range']),
     body,
   };
 }

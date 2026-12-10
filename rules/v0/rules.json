@@ -309,7 +309,8 @@
     ],
     "always": ["relay.indoor.dress_like_you", "relay.indoor.no_overwrap", "relay.indoor.temperature", "relay.check_neck"],
     "heat_room_c_at_least": 26,
-    "when_hot": ["relay.heat.protect", "relay.heat.shutters"]
+    "when_hot": ["relay.heat.protect", "relay.heat.shutters"],
+    "when_cold": ["relay.cold.home_heating"]
   },
   "night": {
     "room_range_c": { "min": 18, "max": 20, "source": "ameli-coucher-bebe" },
@@ -576,6 +577,8 @@
   "relay_priority": [
     "relay.vigilance.active",
     "relay.cold.avoid_outings",
+    "relay.cold.signs",
+    "relay.cold.first_aid",
     "relay.heat.outing_hours",
     "relay.heat.protect",
     "relay.heat.vehicle",
@@ -591,6 +594,7 @@
     "relay.car.coat",
     "relay.cold.layers",
     "relay.heat.shutters",
+    "relay.cold.home_heating",
     "relay.heat.info_line",
     "relay.indoor.dress_like_you",
     "relay.indoor.no_overwrap",

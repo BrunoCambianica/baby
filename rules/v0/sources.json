@@ -312,6 +312,61 @@
       "level": "A",
       "verification": "lu",
       "notes": "Lu le 01/11/2026 (mis à jour le 18 octobre 2024) : « 15 - Samu (Service d'aide médicale d'urgence) » ; « 112 - Numéro d'urgence européen »."
+    },
+    {
+      "id": "spf-temperatures-extremes",
+      "publisher": "Santé publique France, 1000 Premiers Jours (sur Santé.fr)",
+      "short": "Santé publique France",
+      "title": "Protéger bébé des températures extrêmes",
+      "url": "https://www.sante.fr/proteger-bebe-des-temperatures-extremes",
+      "published": "2024-08-19",
+      "level": "A",
+      "verification": "lu",
+      "notes": "Lu le 18/11/2026 (publié le 19/08/2024) : « Les nouveau-nés ont un risque plus fort d’hypothermie car ils n’ont pas une activité suffisante pour se réchauffer et ne peuvent pas signaler qu’ils ont froid. » ; hypothermie : « La température du corps peut descendre à 35°C voire en-dessous. » ; engelures : « Elles peuvent apparaître sur les extrémités du corps (doigts, orteils, nez, oreilles). Au départ, elles sont rouges et douloureuses puis elles deviennent grises et indolores. » ; « Quand il fait froid, on a tendance à chauffer un peu plus que d’habitude et à moins aérer notre logement… Cela augmente le risque d’intoxication au monoxyde de carbone. Le mieux, c’est de maintenir la température du logement à 19°C, de ne pas utiliser en continu un chauffage d’appoint à combustion et d’aérer normalement. » Le 19 °C du logement n'est pas repris : l'app suit pour la pièce de jour le repère de 20 à 22 °C (INSPQ)."
+    },
+    {
+      "id": "quebec-engelures",
+      "publisher": "Gouvernement du Québec (Québec.ca)",
+      "short": "Gouvernement du Québec",
+      "title": "Engelures",
+      "url": "https://www.quebec.ca/sante/problemes-de-sante/a-z/engelures",
+      "published": "2024-11-11",
+      "level": "A-etranger",
+      "verification": "lu",
+      "notes": "Lu le 18/11/2026 (mis à jour le 11 novembre 2024), utilisé faute de source française sur les gestes : « Mettez-vous à l’abri du froid. » ; « Enlevez les vêtements qui sont humides ou mouillés. » ; « Appliquez de l’eau tiède sur la zone touchée par l’engelure. Évitez de frotter votre peau. » Les nouveau-nés et les nourrissons sont cités parmi les personnes à risque. Le Québec renvoie à Info-Santé 811 : en France, le médecin, ou le 15 et le 112 (Service-Public.fr)."
+    },
+    {
+      "id": "quebec-hypothermie",
+      "publisher": "Gouvernement du Québec (Québec.ca)",
+      "short": "Gouvernement du Québec",
+      "title": "Hypothermie",
+      "url": "https://www.quebec.ca/sante/problemes-de-sante/a-z/hypothermie",
+      "published": "2024-11-11",
+      "level": "A-etranger",
+      "verification": "lu",
+      "notes": "Lu le 18/11/2026 (mis à jour le 11 novembre 2024), utilisé faute de source française sur les signes : hypothermie légère, « Frissons », « Extrémités froides (oreilles, nez, joues, doigts et orteils) ». Les gestes de la page (bouillottes, boisson chaude) visent l'adulte : non repris."
+    },
+    {
+      "id": "ars-na-monoxyde-2026",
+      "publisher": "Agence régionale de santé Nouvelle-Aquitaine",
+      "short": "ARS Nouvelle-Aquitaine",
+      "title": "L'hiver est plus précoce cette année : le monoxyde de carbone (CO), un danger invisible mais bien réel",
+      "url": "https://www.nouvelle-aquitaine.ars.sante.fr/communique-de-presse-2026-lhiver-est-plus-precoce-cette-annee-le-monoxyde-carbone-co-un-danger",
+      "published": "2026-11-13",
+      "level": "A",
+      "verification": "lu",
+      "notes": "Communiqué lu le 18/11/2026 : « Aérez au moins 10 minutes votre logement tous les jours, même quand il fait froid » ; « ne jamais faire fonctionner les chauffages d’appoint en continu » ; « Couvrez-vous et portez des vêtements chauds pour limiter le recours au chauffage d’appoint »."
+    },
+    {
+      "id": "rappelconso-puericulture",
+      "publisher": "RappelConso, site public des rappels de produits (DGCCRF)",
+      "short": "RappelConso",
+      "title": "Articles pour enfants et puériculture",
+      "url": "https://rappel.conso.gouv.fr/categorie/110",
+      "published": "2026-11-18",
+      "level": "A",
+      "verification": "lu",
+      "notes": "Liste lue le 18/11/2026 (mise à jour en continu, date de consultation). Exemple : gigoteuse rappelée le 08/10/2026 (https://rappel.conso.gouv.fr/fiche-rappel/23725/interne), « A l’usage, les pressions peuvent percer le tissu et devenir des petits éléments détachables susceptibles d’être ingérés par des enfants de moins de 3 ans » ; « Ne plus utiliser le produit », « Rapporter le produit au point de vente ». L'app ne nomme aucune marque."
     }
   ]
 }

@@ -445,7 +445,33 @@
         "outing.window": null,
         "outing.reason": "froid_extreme",
         "outfit.band": "tres_froid",
-        "relays.include": ["relay.cold.avoid_outings", "relay.cold.layers"]
+        "relays.include": ["relay.cold.avoid_outings", "relay.cold.signs", "relay.cold.first_aid", "relay.cold.layers"],
+        "indoor.relays.include": ["relay.cold.home_heating"]
+      }
+    },
+    {
+      "id": "froid-sans-grand-froid",
+      "description": "Ressenti 2 °C : couches superposées et chauffage d'appoint à la maison, sans les signes du grand froid",
+      "input": {
+        "date": "2026-12-15",
+        "forecast": { "daylight": { "sunrise": "08:35", "sunset": "16:55" }, "hourly": { "base": { "feels_c": 2 } } }
+      },
+      "expect": {
+        "relays.include": ["relay.cold.layers"],
+        "relays.exclude": ["relay.cold.avoid_outings", "relay.cold.signs", "relay.cold.first_aid"],
+        "indoor.relays.include": ["relay.cold.home_heating"]
+      }
+    },
+    {
+      "id": "doux-sans-chauffage",
+      "description": "Ressenti 15 °C : ni repère du froid dehors, ni chauffage d'appoint à la maison",
+      "input": {
+        "date": "2026-10-01",
+        "forecast": { "daylight": { "sunrise": "07:50", "sunset": "19:30" }, "hourly": { "base": { "feels_c": 15 } } }
+      },
+      "expect": {
+        "relays.exclude": ["relay.cold.layers", "relay.cold.signs"],
+        "indoor.relays.exclude": ["relay.cold.home_heating"]
       }
     },
     {
