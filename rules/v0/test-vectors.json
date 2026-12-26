@@ -463,6 +463,63 @@
       }
     },
     {
+      "id": "grand-froid-moins-de-3-mois",
+      "description": "Ressenti -7 °C, bébé de 8 semaines : sauf nécessité, pas de sortie avant 3 mois (ministère de la Santé), en alerte du widget",
+      "input": {
+        "date": "2026-12-15",
+        "profile": { "birth": "2026-10-20" },
+        "forecast": { "daylight": { "sunrise": "08:35", "sunset": "16:55" }, "hourly": { "base": { "feels_c": -7 } } }
+      },
+      "expect": {
+        "relays.include": ["relay.cold.avoid_outings_under_3m", "relay.cold.avoid_outings", "relay.cold.signs"],
+        "journee.alert": "relay.cold.avoid_outings_under_3m"
+      }
+    },
+    {
+      "id": "grand-froid-apres-3-mois",
+      "description": "Ressenti -7 °C, bébé de 7 mois : le repère général, sans celui des moins de 3 mois",
+      "input": {
+        "date": "2026-12-15",
+        "forecast": { "daylight": { "sunrise": "08:35", "sunset": "16:55" }, "hourly": { "base": { "feels_c": -7 } } }
+      },
+      "expect": {
+        "relays.include": ["relay.cold.avoid_outings"],
+        "relays.exclude": ["relay.cold.avoid_outings_under_3m"],
+        "journee.alert": "relay.cold.avoid_outings"
+      }
+    },
+    {
+      "id": "nuit-jour-froid",
+      "description": "Ressenti 2 °C : la nuit, ni bouillotte ni lit près d'un chauffage (NHS), et rien de lesté (Santé Canada)",
+      "input": {
+        "date": "2026-12-15",
+        "forecast": { "daylight": { "sunrise": "08:35", "sunset": "16:55" }, "hourly": { "base": { "feels_c": 2 } } }
+      },
+      "expect": { "night.relays.include": ["relay.sleep.heat_sources", "relay.sleep.no_weighted"] }
+    },
+    {
+      "id": "nuit-chambre-froide",
+      "description": "Jour doux mais chambre à 16 °C, sous le repère : ni bouillotte ni lit près d'un chauffage",
+      "input": { "now": "20:30", "profile": { "room_temp_c": 16 } },
+      "expect": { "night.room_status": "below", "night.relays.include": ["relay.sleep.heat_sources"] }
+    },
+    {
+      "id": "nuit-sans-froid",
+      "description": "Jour doux, chambre à 19 °C : pas de repère du chauffage, mais toujours rien de lesté",
+      "input": { "now": "20:30", "profile": { "room_temp_c": 19 } },
+      "expect": { "night.relays.include": ["relay.sleep.no_weighted"], "night.relays.exclude": ["relay.sleep.heat_sources"] }
+    },
+    {
+      "id": "nuit-froid-apres-2-ans",
+      "description": "Ressenti 2 °C, enfant de 2 ans et demi : les repères du nourrisson ne s'affichent plus",
+      "input": {
+        "date": "2026-12-15",
+        "profile": { "birth": "2024-06-10" },
+        "forecast": { "daylight": { "sunrise": "08:35", "sunset": "16:55" }, "hourly": { "base": { "feels_c": 2 } } }
+      },
+      "expect": { "night.relays.exclude": ["relay.sleep.heat_sources", "relay.sleep.no_weighted", "relay.sleep.basics"] }
+    },
+    {
       "id": "doux-sans-chauffage",
       "description": "Ressenti 15 °C : ni repère du froid dehors, ni chauffage d'appoint à la maison",
       "input": {

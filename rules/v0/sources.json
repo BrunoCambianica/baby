@@ -367,6 +367,38 @@
       "level": "A",
       "verification": "lu",
       "notes": "Liste lue le 18/11/2026 (mise à jour en continu, date de consultation). Exemple : gigoteuse rappelée le 08/10/2026 (https://rappel.conso.gouv.fr/fiche-rappel/23725/interne), « A l’usage, les pressions peuvent percer le tissu et devenir des petits éléments détachables susceptibles d’être ingérés par des enfants de moins de 3 ans » ; « Ne plus utiliser le produit », « Rapporter le produit au point de vente ». L'app ne nomme aucune marque."
+    },
+    {
+      "id": "nhs-dress-newborn",
+      "publisher": "NHS (Royaume-Uni)",
+      "short": "NHS (Royaume-Uni)",
+      "title": "How to dress a newborn baby",
+      "url": "https://www.nhs.uk/best-start-in-life/baby/baby-basics/caring-for-your-baby/how-to-dress-a-newborn/",
+      "level": "A-etranger",
+      "verification": "lu",
+      "notes": "Lu le 26/12/2026 (aucune date affichée), utilisé faute de source française lue sur ces gestes (la page Ameli « Comment bien coucher un bébé ? » n'en parle pas) : dans la liste « Babies should: », « never sleep with a hot water bottle or electric blanket » ; « never sleep next to a radiator, heater or fire » ; « never sleep in direct sunshine ». Mêmes repères chez Lullaby Trust (Safer Sleep in Winter, 2025) et HSE (Irlande, 2023)."
+    },
+    {
+      "id": "santecanada-habiller-dormir",
+      "publisher": "Agence de la santé publique du Canada (Canada.ca)",
+      "short": "Santé Canada",
+      "title": "Comment habiller bébé pour dormir",
+      "url": "https://www.canada.ca/fr/sante-publique/services/sommeil-securitaire/comment-habiller-bebe-dormir.html",
+      "published": "2025-04-11",
+      "level": "A-etranger",
+      "verification": "lu",
+      "notes": "Lu le 26/12/2026 (publiée le 20/11/2024, date de page 11/04/2025), utilisé faute de source française lue sur les produits lestés : « N'utilisez pas de gigoteuses, de couvertures ou de sacs d'emmaillotage lestés, car ils ne sont pas sécuritaires pour votre bébé. » La page dit aussi « Les bébés n'ont pas besoin de chapeau lorsqu'ils sont à l'intérieur » et de retirer les vêtements d'extérieur pour dormir (déjà dit par relay.indoor.hat_off, NHS)."
+    },
+    {
+      "id": "santegouv-grand-froid-pro",
+      "publisher": "Ministère chargé de la santé (sante.gouv.fr), page destinée aux professionnels de santé",
+      "short": "Ministère de la Santé",
+      "title": "Grand froid : professionnels de santé",
+      "url": "https://sante.gouv.fr/grand-froid-professionnels-de-sante",
+      "published": "2025-11-03",
+      "level": "A",
+      "verification": "lu",
+      "notes": "Lu le 26/12/2026 (publiée le 29/12/2014, mise à jour le 03/11/2025), rubrique « Nourrissons » : « La régulation thermique du nourrisson de moins de 3 mois est beaucoup moins efficace que celle de l'adulte et les pertes de chaleurs se produisent très facilement, particulièrement quand il est mouillé ou quand il a peu de mouvements actifs » ; « Il est important de rappeler aux parents d'éviter, sauf nécessité, de sortir un nourrisson de moins de 3 mois en cas de froid intense. » Page écrite pour les soignants : l'app le dit."
     }
   ]
 }

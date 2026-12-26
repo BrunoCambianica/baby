@@ -401,6 +401,8 @@ function dayRelays(input, R, age, plan, outfit, params) {
   const extremeCold = plan.daySlots.some((sl) => sl.feels_c <= R.outing.slot_exclusions.feels_c_at_most);
   // Grand froid : éviter de sortir, et s'il faut sortir, les signes du trop froid et les gestes (Santé publique France, Québec).
   if (coldVigilance || extremeCold) relays.push('relay.cold.avoid_outings', 'relay.cold.signs', 'relay.cold.first_aid');
+  // Avant 3 mois, par froid intense : sauf nécessité, pas de sortie (ministère de la Santé, page des soignants).
+  if ((coldVigilance || extremeCold) && age < rt.cold_outing_under_months) relays.push('relay.cold.avoid_outings_under_3m');
   if (outfit && (coldVigilance || rt.cold_layers_bands.includes(outfit.base_band))) relays.push('relay.cold.layers');
   if (outfit && mode === 'porte_bebe' && (coldVigilance || outfit.feels_c <= rt.carrier_cold_feels_c_at_most)) {
     relays.push('relay.cold.stroller_rather_than_carrier');
@@ -761,7 +763,8 @@ function planIndoor(input, R, age, cold = false) {
 // Chaque tranche a sa tenue principale et, parfois, d'autres publiées par les fabricants, jamais plus chaudes (lint) :
 // le choix fait pour une tranche (night_options : { tranche: tenue }) vaut pour elle seule.
 // Les repères du couchage du nourrisson ne s'affichent plus à partir de 2 ans.
-function planNight(input, R, heat, age) {
+// `cold` (un jour froid dehors) ou une chambre sous le repère : ni bouillotte ni lit près d'un chauffage (night.when_cold).
+function planNight(input, R, heat, age, cold = false) {
   const n = R.night;
   const room = input.profile.room_temp_c ?? null;
   const relays = n.always.filter((id) => age < n.baby_until_months || !n.baby_only.includes(id));
@@ -772,6 +775,7 @@ function planNight(input, R, heat, age) {
     status = room < n.room_range_c.min ? 'below' : room > n.room_range_c.max ? 'above' : 'in_range';
     relays.push(...n.when_room_known);
   }
+  if ((cold || status === 'below') && age < n.baby_until_months) relays.push(...(n.when_cold ?? []));
   const ref = room ?? (n.room_range_c.min + n.room_range_c.max) / 2;
   const t = n.tog_hint.round_room_temp ? Math.round(ref) : ref;
   const bin = n.tog_hint.bins.find((b) => b.max_c === null || t <= b.max_c);
@@ -1286,7 +1290,7 @@ export function evaluate(input, bundle) {
     params,
     journee: planJournee(input, R, age, plan),
     indoor: planIndoor(input, R, age, relays.includes('relay.cold.layers')),
-    night: planNight(input, R, plan.heat, age),
+    night: planNight(input, R, plan.heat, age, relays.includes('relay.cold.layers')),
     purchases: planPurchases(input, R),
   };
   // Pièces au choix et garde-robe : dehors selon le mode de sortie, à la maison sans.
@@ -1377,6 +1381,7 @@ export function lint(bundle) {
     ...R.relay_priority,
     ...R.night.always,
     ...R.night.when_room_known,
+    ...(R.night.when_cold ?? []),
     ...(R.night.by_age ?? []).map((r) => r.relay),
     ...Object.values(R.outfit.transport).flatMap((t) => [...t.notes, ...(t.option_note ? [t.option_note] : []), ...(t.sun_note ? [t.sun_note] : []), ...(t.cabin?.notes ?? []), ...(t.cabin?.cover_notes ?? [])]),
     ...Object.values(R.outfit.transport).flatMap((t) => (t.safety ? [t.safety.cover_relay, t.safety.heat_relay, t.safety.slippery_relay, ...(t.safety.rain_relay ? [t.safety.rain_relay] : []), ...t.safety.principles] : [])),

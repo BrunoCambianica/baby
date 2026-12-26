@@ -9,7 +9,7 @@ import { CATEGORY_DRAWINGS, drawingSvg, ITEM_DRAWINGS } from '../../engine/drawi
 import { garment, skyArt } from './illus.js';
 import { hoursText, tripRow } from './partir.js';
 
-export const VERSION = '0.32.5';
+export const VERSION = '0.32.6';
 // Durées de sortie proposées, en heures : 30 minutes (les courses, l'école), puis 1 à 4 h (une sortie de 4 h peut avoir
 // un changement en route).
 export const OUTING_HOURS = [0.5, 1, 2, 3, 4];

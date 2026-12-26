@@ -131,6 +131,15 @@
       "text": "« Il convient avant tout d'éviter de sortir avec un bébé quand les températures sont vraiment basses. »",
       "short": "Grand froid : éviter de sortir avec bébé"
     },
+    "relay.cold.avoid_outings_under_3m": {
+      "kind": "officiel",
+      "verbatim": false,
+      "sources": [
+        "santegouv-grand-froid-pro"
+      ],
+      "text": "Avant 3 mois, sa régulation thermique est « beaucoup moins efficace que celle de l'adulte » : le ministère de la Santé demande aux soignants de rappeler aux parents « d'éviter, sauf nécessité, de sortir un nourrisson de moins de 3 mois en cas de froid intense ».",
+      "short": "Moins de 3 mois : pas de sortie par froid intense"
+    },
     "relay.cold.layers": {
       "kind": "officiel",
       "verbatim": false,
@@ -408,6 +417,24 @@
       ],
       "text": "« N'utilisez pas de dispositifs pour maintenir votre bébé sur le dos (ex. : serviette roulée, coussin, cale-bébé, cale-tête, réducteur de lit). »",
       "short": "Ni cale-bébé ni réducteur de lit"
+    },
+    "relay.sleep.heat_sources": {
+      "kind": "officiel",
+      "verbatim": false,
+      "sources": [
+        "nhs-dress-newborn"
+      ],
+      "text": "Pour dormir, ni bouillotte ni couverture chauffante, et jamais à côté d'un radiateur, d'un chauffage ou d'un feu (NHS, Royaume-Uni).",
+      "short": "Ni bouillotte, ni lit près d'un radiateur"
+    },
+    "relay.sleep.no_weighted": {
+      "kind": "officiel",
+      "verbatim": true,
+      "sources": [
+        "santecanada-habiller-dormir"
+      ],
+      "text": "« N'utilisez pas de gigoteuses, de couvertures ou de sacs d'emmaillotage lestés, car ils ne sont pas sécuritaires pour votre bébé. »",
+      "short": "Rien de lesté : ni gigoteuse ni couverture"
     },
     "relay.emergency": {
       "kind": "officiel",

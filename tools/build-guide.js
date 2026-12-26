@@ -184,6 +184,9 @@ function relayWhen(ctx, id) {
     'relay.cold.avoid_outings': `À ${deg(R.outing.slot_exclusions.feels_c_at_most)} ressentis ou moins, ou en vigilance grand froid`,
     'relay.cold.signs': `À ${deg(R.outing.slot_exclusions.feels_c_at_most)} ressentis ou moins, ou en vigilance grand froid`,
     'relay.cold.first_aid': `À ${deg(R.outing.slot_exclusions.feels_c_at_most)} ressentis ou moins, ou en vigilance grand froid`,
+    'relay.cold.avoid_outings_under_3m': `Avant ${rt.cold_outing_under_months} mois, à ${deg(R.outing.slot_exclusions.feels_c_at_most)} ressentis ou moins, ou en vigilance grand froid`,
+    'relay.sleep.heat_sources': `Pour dormir, avant ${R.night.baby_until_months / 12} ans, sous ${deg(below(rt.cold_layers_bands))} ressentis dehors ou dans une chambre sous ${deg(R.night.room_range_c.min)}`,
+    'relay.sleep.no_weighted': `Pour dormir, avant ${R.night.baby_until_months / 12} ans`,
     'relay.cold.home_heating': `À la maison, quand il fait moins de ${deg(below(rt.cold_layers_bands))} ressentis dehors`,
     'relay.cold.stroller_rather_than_carrier': `En porte-bébé, à ${deg(rt.carrier_cold_feels_c_at_most)} ressentis ou moins`,
     'relay.car.coat': `En voiture, sous ${deg(below(rt.car_coat_bands))} ressentis`,
@@ -663,6 +666,8 @@ const NIGHT_RELAYS = [
   { id: 'relay.sleep.few_layers', when: null },
   { id: 'relay.sleep.duvet_age', when: null },
   { id: 'relay.sleep.no_positioners', when: null },
+  { id: 'relay.sleep.no_weighted', when: null },
+  { id: 'relay.sleep.heat_sources' },
 ];
 
 function nightOutfit(ctx, n) {
@@ -901,7 +906,9 @@ function nouveauNePage(ctx) {
     { id: 'relay.sleep.basics', list: true, when: 'Pour dormir' },
     { id: 'relay.sleep.room_range', when: null },
     { id: 'relay.check_neck', when: 'Pour vérifier' },
+    { id: 'relay.sleep.no_weighted', when: 'Pour dormir' },
     { id: 'relay.indoor.hat_off', when: 'En rentrant' },
+    'relay.cold.avoid_outings_under_3m',
     'relay.sun.under_1y',
     S.heat_relay,
     S.cover_relay,
@@ -1048,7 +1055,7 @@ function hiverPage(ctx) {
       <h2>Dehors, quand il fait froid</h2>
       <p>La tenue suit la température ressentie, qui tient compte du vent.</p>
       ${ageTable('Ressenti', outdoorAgeRows(ctx, path, cold))}
-      ${relays(ctx, ['relay.cold.layers', 'relay.cold.avoid_outings', 'relay.cold.signs', 'relay.cold.first_aid', { id: 'relay.check_neck', when: 'Toujours' }, { id: 'relay.indoor.hat_off', when: 'En rentrant' }, 'relay.cold.stroller_rather_than_carrier', 'relay.car.coat'])}
+      ${relays(ctx, ['relay.cold.layers', 'relay.cold.avoid_outings', 'relay.cold.avoid_outings_under_3m', 'relay.cold.signs', 'relay.cold.first_aid', { id: 'relay.check_neck', when: 'Toujours' }, { id: 'relay.indoor.hat_off', when: 'En rentrant' }, 'relay.cold.stroller_rather_than_carrier', 'relay.car.coat'])}
     </section>
     <section>
       <h2>À la maison, dans une pièce fraîche</h2>
@@ -1058,7 +1065,7 @@ function hiverPage(ctx) {
     <section>
       <h2>La nuit</h2>
       ${nightTable(ctx, path, nights)}
-      ${relays(ctx, [{ id: 'relay.sleep.room_range', when: null }, { id: 'relay.sleep.basics', list: true, when: null }, { id: 'relay.sleep.duvet_age', when: null }, { id: 'relay.sleep.few_layers', when: null }])}
+      ${relays(ctx, [{ id: 'relay.sleep.room_range', when: null }, { id: 'relay.sleep.basics', list: true, when: null }, { id: 'relay.sleep.duvet_age', when: null }, { id: 'relay.sleep.few_layers', when: null }, 'relay.sleep.heat_sources'])}
     </section>
     ${cta(ctx, path, 'Le froid change d\'heure en heure')}`;
   return {

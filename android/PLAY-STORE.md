@@ -32,12 +32,13 @@ Comment habiller bébé aujourd'hui ? Superbébé répond en un coup d'œil, ave
 • En poussette, en porte-bébé, en voiture ou à pied : la tenue s'adapte, avec les repères de sécurité du portage et du siège auto.
 • De la naissance à 6 ans, pour un ou plusieurs enfants, avec ce que vous avez déjà dans la garde-robe.
 • Des widgets pour l'écran d'accueil (votre sortie, et la température chez vous), un rappel le soir pour préparer la sortie du lendemain, un autre 15 minutes avant une sortie, et la fiche du jour à envoyer à la nounou ou à la crèche.
+• Partir : pour une sortie loin de chez vous ou une nuit ailleurs, la liste à cocher de ce qu'il faut emporter, calculée avec la météo de là-bas.
 
 Des repères officiels, cités
 Toute information de santé relaie une source officielle, avec son lien : Assurance Maladie, Santé.fr, Santé publique France… Les tenues sont des suggestions pratiques, présentées comme telles. Superbébé ne donne pas d'avis médical.
 
 Gratuit, sans publicité, sans compte
-Le profil de votre enfant reste sur votre téléphone. Les règles et le code sont publics.
+Tout est gratuit, sans abonnement ni version payante : plusieurs enfants, la météo heure par heure, les widgets, les rappels et la liste de Partir. Pas de compte à créer : le profil de votre enfant reste sur votre téléphone. Les règles et le code sont publics.
 
 Le guide des tenues par température : https://brunocambianica.github.io/baby/
 ```
